@@ -1,0 +1,39 @@
+# Render Blueprint — Kings or Thrones
+# Sobe backend + frontend juntos (o servidor Express serve o jogo) num serviço com
+# DISCO PERSISTENTE, então contas e saves dos jogadores NÃO se perdem em reinícios/deploys.
+#
+# Como usar: no Render -> New -> Blueprint -> escolha o repositório REINOS-E-TRONOS-.
+# O Render lê este arquivo sozinho. Ele vai pedir uma coisa: KOT_ADMIN_PASSWORD (a senha do
+# seu usuário admin) — digite ali, no painel do Render (não fica no código).
+#
+# Observação de custo: disco persistente no Render exige um plano pago (Starter). Sem o disco,
+# o SQLite seria apagado a cada deploy. Se preferir um volume gratuito, dá pra usar Fly.io (veja DEPLOY.md).
+
+services:
+  - type: web
+    name: kings-or-thrones
+    runtime: node
+    region: virginia
+    plan: starter
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: KOT_DATA_DIR
+        value: /data
+      - key: KOT_ENABLE_ADMIN
+        value: "1"
+      - key: KOT_TRUST_PROXY
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true          # o Render gera um segredo forte sozinho
+      - key: KOT_ADMIN_PASSWORD
+        sync: false                  # você digita no painel do Render (fica fora do código)
+    disk:
+      name: kot-data
+      mountPath: /data               # o mesmo caminho de KOT_DATA_DIR: aqui mora o progresso
+      sizeGB: 1
