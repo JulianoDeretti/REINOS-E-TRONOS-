@@ -53,7 +53,7 @@ const Api = (() => {
         clearSession();
       }
       const err = new Error((data && data.error) || 'Ocorreu um erro inesperado.');
-      err.status = res.status; if (data && data.retryAfter) err.retryAfter = data.retryAfter;
+      err.status = res.status; if (data && data.retryAfter) err.retryAfter = data.retryAfter; if (data && data.needs2fa) err.needs2fa = true;
       throw err;
     }
 
@@ -70,10 +70,24 @@ const Api = (() => {
     register: (payload) => request('/auth/register', { method: 'POST', body: payload }),
     login: (payload) => request('/auth/login', { method: 'POST', body: payload }),
     me: () => request('/auth/me'),
+    throne: (path, opts) => request('/throne/' + path, opts), // Etapa 129: Sala do Trono (audiências, decretos de emergência, rumores, crônica)
+    guide: () => request('/guide'), // Etapa 128: fatos do catálogo + progresso automático + guia personalizado
+    dominion: (path, method, body) => request('/dominion' + (path || ''), method && method !== 'GET' ? { method, body: body || {} } : {}),
+    completeOnboarding: (opts) => request('/auth/onboarding/complete', { method: 'POST', body: opts || {} }),
+    guideEvent: (kind, tab) => request('/auth/guide-event', { method: 'POST', body: { kind, tab: tab || '' } }).catch(() => null), // Etapa 128: telemetria do guia (nunca atrapalha o jogo)
     logout: (all) => request('/auth/logout', { method: 'POST', body: { all: !!all } }),
     changePassword: (payload) => request('/auth/change-password', { method: 'POST', body: payload }),
     deleteAccount: (payload) => request('/auth/delete-account', { method: 'POST', body: payload }),
     getAuthActivity: () => request('/auth/activity'),
+    // Etapa 106: crônica do mundo (o que os reinos de IA decidem, protestos e revoltas)
+    testShortcuts: () => request('/test-shortcuts'), testShortcutRun: (key, body) => request(`/test-shortcuts/${key}`, { method: 'POST', body }), // Etapa 110: atalhos do pacote de teste
+    worldVassals: () => request('/world/vassals'), worldVassalLevy: (aiId, percent) => request(`/world/vassals/${aiId}/levy`, { method: 'POST', body: { percent } }), worldVassalAutonomy: (aiId, value) => request(`/world/vassals/${aiId}/autonomy`, { method: 'POST', body: { value } }), worldVassalRequest: (aiId, answer) => request(`/world/vassals/${aiId}/request`, { method: 'POST', body: { answer } }), // Etapa 110: reinos de IA vassalos
+    worldMind: () => request('/world/mind'), worldChronicle: (limit = 80) => request(`/world/chronicle?limit=${limit}`),
+    // Etapa 103: conta
+    getProfile: () => request('/auth/profile'), putProfile: (b) => request('/auth/profile', { method: 'PUT', body: b }),
+    changeEmail: (b) => request('/auth/change-email', { method: 'POST', body: b }), changeUsername: (b) => request('/auth/change-username', { method: 'POST', body: b }),
+    twoFaSetup: (b) => request('/auth/2fa/setup', { method: 'POST', body: b }), twoFaEnable: (b) => request('/auth/2fa/enable', { method: 'POST', body: b }), twoFaDisable: (b) => request('/auth/2fa/disable', { method: 'POST', body: b }), twoFaNewCodes: (b) => request('/auth/2fa/recovery-codes', { method: 'POST', body: b }),
+    exportMyData: async () => { const r = await fetch(BASE_URL + '/auth/export', { credentials: 'same-origin' }); if (!r.ok) { let d = null; try { d = await r.json(); } catch { /* sem corpo */ } throw new Error((d && d.error) || 'Não foi possível exportar agora.'); } return r.blob(); },
 
     getKingdom: () => request('/kingdom'),
     createKingdom: (payload) => request('/kingdom', { method: 'POST', body: payload }),
@@ -92,6 +106,10 @@ const Api = (() => {
     assignWorkers: (id, workersAssigned) => request(`/buildings/${id}/workers`, { method: 'PUT', body: { workersAssigned } }),
 
     getPopulation: () => request('/population'),
+    getCitizens: (n) => request('/population/citizens?n=' + encodeURIComponent(n)),
+    getPulse: () => request('/population/pulse'),
+    getShortcuts: () => request('/shortcuts'),
+    saveShortcuts: (items) => request('/shortcuts', { method: 'PUT', body: { items } }),
 
     getEconomy: () => request('/economy'),
     setTaxRate: (taxRate) => request('/economy/tax', { method: 'PUT', body: { taxRate } }),
@@ -138,7 +156,17 @@ const Api = (() => {
     cityCharter: (id, grant) => request(`/settlements/${id}/charter`, { method: 'POST', body: { grant } }),
     cityRecover: (id, action) => request(`/settlements/${id}/recover`, { method: 'POST', body: { action } }),
     cityFreedom: (id) => request(`/settlements/${id}/freedom`, { method: 'POST', body: {} }),
+    cityAutonomy: (id, value) => request(`/settlements/${id}/autonomy`, { method: 'POST', body: { value } }),
+    cityLevy: (id, percent) => request(`/settlements/${id}/levy`, { method: 'POST', body: { percent } }), // Etapa 109: convocar tropas do vassalo
+    cityReplaceRuler: (id, candidate) => request(`/settlements/${id}/ruler/replace`, { method: 'POST', body: { candidate } }), // Etapa 110: substituir o governante do vassalo
     cityMoveCapital: (id) => request(`/settlements/${id}/move-capital`, { method: 'POST', body: {} }),
+    // Etapa 97: administrador (o servidor recusa com 403 quem não é admin)
+    adminInfo: (kid) => request('/admin/info' + (kid ? `?kingdomId=${kid}` : '')),
+    adminRun: (action, params, kingdomId) => request('/admin/run', { method: 'POST', body: { action, params: params || {}, kingdomId } }),
+    adminUsers: () => request('/admin/users'), adminLog: (limit = 100) => request(`/admin/log?limit=${limit}`), adminBackups: () => request('/admin/backups'),
+    adminSearch: (kind, q) => request(`/admin/search?kind=${kind}&q=${encodeURIComponent(q)}`),
+    adminTables: (kid) => request('/admin/tables' + (kid ? `?kingdomId=${kid}` : '')), adminTable: (name, kid, all) => request(`/admin/table/${encodeURIComponent(name)}?limit=50${kid ? `&kingdomId=${kid}` : ''}${all ? '&all=1' : ''}`),
+    adminSql: (sql, confirm) => request('/admin/sql', { method: 'POST', body: { sql, confirm: !!confirm } }),
     getCityNetwork: () => request('/settlements/network'),
     getOrigins: () => request('/kingdom/origins'),
     territoryPreview: (territoryId) => request(`/kingdom/territory-preview?territoryId=${territoryId}`),
@@ -162,6 +190,11 @@ const Api = (() => {
     investigate: () => request('/politics/investigate', { method: 'POST' }),
     getExploration: () => request('/exploration'),
     getExpedition: (id) => request(`/exploration/expeditions/${id}`),
+    getMines: () => request('/exploration/mines'),
+    openMine: (siteId) => request('/exploration/mines/open', { method: 'POST', body: { siteId } }),
+    getMineRun: (id) => request('/exploration/mines/run/' + id),
+    digMine: (id, x, y, mode) => request('/exploration/mines/run/' + id + '/dig', { method: 'POST', body: { x, y, mode } }),
+    leaveMine: (id) => request('/exploration/mines/run/' + id + '/leave', { method: 'POST' }),
     launchExpedition: (body) => request('/exploration/expeditions', { method: 'POST', body }),
     decideExpedition: (id, option) => request(`/exploration/expeditions/${id}/decide`, { method: 'POST', body: { option } }),
     recallExpedition: (id) => request(`/exploration/expeditions/${id}/recall`, { method: 'POST' }),
@@ -176,6 +209,9 @@ const Api = (() => {
     getBatchQuote: (buildingKey, quantity) => request(`/buildings/batch-quote?buildingKey=${encodeURIComponent(buildingKey)}&quantity=${quantity}`),
     startConstructionBatch: (buildingKey, quantity) => request('/buildings/batch', { method: 'POST', body: { buildingKey, quantity } }),
     getInfra: () => request('/infrastructure'),
+    getRouteDetail: (id) => request(`/infrastructure/routes/${id}/detail`),
+    repairStretches: (id, qty) => request(`/infrastructure/routes/${id}/repair-stretches`, { method: 'POST', body: { qty } }),
+    getRivers: () => request('/infrastructure/rivers'),
     raw: (path, opts) => request(path, opts),
     getGovernment: () => request('/government'),
     govPost: (path, body) => request('/government' + path, { method: 'POST', body: body || {} }),
@@ -220,6 +256,15 @@ const Api = (() => {
     quoteShipment: (b) => request('/infrastructure/shipments/quote', { method: 'POST', body: b }),
     createShipment: (b) => request('/infrastructure/shipments', { method: 'POST', body: b }),
     getReligion: () => request('/religion'),
+    getReligionExtra: () => request('/religion/extra'),
+    relConvert: (kind, unitId, religionId) => request('/religion/x/convert', { method: 'POST', body: { kind, unitId, religionId } }),
+    relFigure: (profession, qty) => request('/religion/x/figure', { method: 'POST', body: { profession, qty } }),
+    relHolyWar: (aiId) => request('/religion/x/holywar', { method: 'POST', body: { aiId } }),
+    relHolyWarEnd: () => request('/religion/x/holywar/end', { method: 'POST' }),
+    relBless: (qty) => request('/religion/x/bless', { method: 'POST', body: { qty } }),
+    relFestival: (kind) => request('/religion/x/festival', { method: 'POST', body: { kind } }),
+    relPilgrimage: (qty) => request('/religion/x/pilgrimage', { method: 'POST', body: { qty } }),
+    relSect: (sectId) => request('/religion/x/sect', { method: 'POST', body: { sectId } }),
     setStateReligion: (religionId) => request('/religion/state', { method: 'POST', body: { religionId } }),
     setReligionTolerance: (level) => request('/religion/tolerance', { method: 'POST', body: { level } }),
     createReligion: (o) => request('/religion/create', { method: 'POST', body: o }),
@@ -237,6 +282,11 @@ const Api = (() => {
     reviveReligion: (religionId) => request('/religion/revive', { method: 'POST', body: { religionId } }),
     resolveReligionDecision: (id, choice) => request(`/religion/decisions/${id}/resolve`, { method: 'POST', body: { choice } }),
     getDynasty: () => request('/dynasty'),
+    getDynastyExtra: () => request('/dynasty/extra'),
+    dynastyWarAct: (id, kind, qty) => request(`/dynasty/wars/${id}/action`, { method: 'POST', body: { kind, qty } }),
+    dynastyDivorce: (memberId) => request('/dynasty/divorce', { method: 'POST', body: { memberId } }),
+    resolveEstate: (id, choice) => request(`/dynasty/estates/${id}/resolve`, { method: 'POST', body: { choice } }),
+    getDynastyCourts: () => request('/dynasty/courts'),
     getDynastyGenealogy: (familyId) => request(`/dynasty/genealogy/${familyId}`),
     getDynastyMember: (id) => request(`/dynasty/members/${id}`),
     designateHeir: (memberId) => request('/dynasty/heirs/designate', { method: 'POST', body: { memberId } }),
@@ -291,6 +341,17 @@ const Api = (() => {
     sendPilgrimage: () => request('/culture/pilgrimage', { method: 'POST' }),
     culturalSpy: (aiKingdomId, missionKey) => request('/culture/spy', { method: 'POST', body: { aiKingdomId, missionKey } }),
     getDiplomacy: () => request('/diplomacy'),
+    getTechCompletions: () => request('/tech/completions'),
+    seenTechCompletions: (ids) => request('/tech/completions/seen', { method: 'POST', body: { ids } }),
+    getDiplomacyOrgs: () => request('/diplomacy/orgs'),
+    talkOverview: (aiId) => request(`/diplomacy/talk/with/${aiId}`),
+    talkStart: (aiKingdomId) => request('/diplomacy/talk/start', { method: 'POST', body: { aiKingdomId } }),
+    talkSay: (id, text) => request(`/diplomacy/talk/${id}/say`, { method: 'POST', body: { text } }),
+    talkDeal: (id, accept) => request(`/diplomacy/talk/${id}/deal`, { method: 'POST', body: { accept } }),
+    talkEnd: (id) => request(`/diplomacy/talk/${id}/end`, { method: 'POST', body: {} }),
+    getPressure: () => request('/world/pressure'),
+    respondPressure: (id, response) => request(`/world/pressure/threat/${id}/respond`, { method: 'POST', body: { response } }),
+    pressureOp: (aiId, op) => request('/world/pressure/rival', { method: 'POST', body: { aiId, op } }),
     hireDiplomat: (specialty) => request('/diplomacy/diplomats', { method: 'POST', body: { specialty } }),
     buildEmbassy: (aiKingdomId, diplomatId) => request('/diplomacy/embassies', { method: 'POST', body: { aiKingdomId, diplomatId } }),
     sendDiploGift: (aiKingdomId, kind, amount) => request('/diplomacy/gifts', { method: 'POST', body: { aiKingdomId, kind, amount } }),

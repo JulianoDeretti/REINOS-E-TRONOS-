@@ -28,9 +28,11 @@
 
   async function afterAuth(result) {
     Api.setSession(result.token, result.user);
-    const hasKingdom = typeof result.hasKingdom === 'boolean'
-      ? result.hasKingdom
-      : (await Api.me()).hasKingdom;
+    // Etapa 124: quem ainda não concluiu o tutorial (primeiro login) vai para ele antes de qualquer outra tela.
+    let onboardingDone = result.user && typeof result.user.onboardingDone === 'boolean' ? result.user.onboardingDone : null;
+    let hasKingdom = typeof result.hasKingdom === 'boolean' ? result.hasKingdom : null;
+    if (onboardingDone === null || hasKingdom === null) { const me = await Api.me(); if (onboardingDone === null) onboardingDone = !!(me.user && me.user.onboardingDone); if (hasKingdom === null) hasKingdom = me.hasKingdom; }
+    if (!onboardingDone) { window.location.href = 'tutorial.html'; return; }
     window.location.href = hasKingdom ? 'kingdom.html' : 'create-kingdom.html';
   }
 
@@ -53,9 +55,11 @@
 
       setLoading(true, submitBtn, submitLabel, 'Entrar no reino', 'Verificando…');
       try {
-        const result = await Api.login({ identifier, password });
+        const totpEl = document.getElementById('totp'); const totp = totpEl && !document.getElementById('totpField').hidden ? totpEl.value.trim() : '';
+        const result = await Api.login(totp ? { identifier, password, totp } : { identifier, password });
         await afterAuth(result);
       } catch (err) {
+        if (err.needs2fa) { const f = document.getElementById('totpField'); if (f) { f.hidden = false; const i = document.getElementById('totp'); if (i) i.focus(); } }
         showError(err.message);
         setLoading(false, submitBtn, submitLabel, 'Entrar no reino', '');
       }
@@ -85,6 +89,7 @@
       setLoading(true, submitBtn, submitLabel, 'Criar minha conta', 'Fundando sua linhagem…');
       try {
         const result = await Api.register({ username, email, password, confirmPassword });
+        if (window.KotRegFun) { try { await window.KotRegFun.ceremony(username); } catch (_e) { /* a festa nunca trava o cadastro */ } }
         await afterAuth(result);
       } catch (err) {
         showError(err.message);

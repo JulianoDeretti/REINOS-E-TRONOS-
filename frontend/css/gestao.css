@@ -1,0 +1,43 @@
+/* Etapa 125 — janela AMPLIADA de gestão de cidades/reinos + janela de Domínios (conquista, corrupção, intrigas). CSS em arquivo: a política de segurança bloqueia <style> injetado. */
+#manageSettlementOverlay { padding: 2vh 1.5vw; }
+#manageSettlementOverlay .manage-wide { max-width: min(1380px, 97vw); width: 97vw; height: 94vh; max-height: 94vh; overflow: hidden; display: flex; flex-direction: column; padding: 22px 30px 18px; font-size: 15px; }
+#manageSettlementBody { height: 100%; min-height: 0; overflow-y: auto; padding-right: 8px; }
+#manageSettlementBody .city-split { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0 26px; align-items: start; margin-top: 14px; }
+#manageSettlementBody #cityTabs { position: sticky; top: 0; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 6px; max-height: calc(94vh - 120px); overflow-y: auto; padding-right: 10px; border-right: 1px solid rgba(120, 90, 40, .35); }
+#manageSettlementBody #cityTabs .category-chip { width: 100%; text-align: left; padding: 10px 14px; font-size: 14.5px; border-radius: 8px; }
+#manageSettlementBody #cityBody { min-width: 0; padding: 0 6px 24px 0; }
+#cityBody .pol-laws { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; }
+#cityBody .ficha-section-title { margin-top: 18px; font-size: 1.08em; }
+#cityBody .bc-stats { gap: 8px; }
+#cityBody .tech-controls { flex-wrap: wrap; gap: 8px; }
+@media (max-width: 900px) {
+  #manageSettlementOverlay .manage-wide { height: 96vh; padding: 16px 14px; }
+  #manageSettlementBody .city-split { grid-template-columns: 1fr; }
+  #manageSettlementBody #cityTabs { position: static; flex-direction: row; flex-wrap: wrap; border-right: 0; max-height: none; margin-bottom: 10px; }
+  #manageSettlementBody #cityTabs .category-chip { width: auto; }
+}
+/* blocos novos (governante local / intrigas) */
+.gx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin: 8px 0; }
+.gx-card { border: 1px solid rgba(120, 90, 40, .45); border-radius: 10px; padding: 12px 14px; background: rgba(255, 248, 225, .35); }
+.gx-card h4 { margin: 0 0 6px; font-size: 1.02em; }
+.gx-rule { border-left: 4px solid #8a6a22; padding: 8px 12px; margin: 8px 0 14px; background: rgba(138, 106, 34, .12); border-radius: 6px; }
+.gx-msg { padding: 7px 0; border-bottom: 1px dashed rgba(120, 90, 40, .3); }
+.gx-msg small { opacity: .7; display: block; }
+.gx-bar { height: 8px; border-radius: 6px; background: rgba(0, 0, 0, .15); overflow: hidden; margin: 3px 0 8px; } .gx-bar i { display: block; height: 100%; background: #8a6a22; }
+.gx-bar.bad i { background: #a33; } .gx-bar.ok i { background: #3a7a3a; }
+.gx-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.gx-kind { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid rgba(120, 90, 40, .45); border-radius: 8px; cursor: pointer; margin: 6px 0; }
+.gx-kind input { margin-top: 4px; }
+/* janela de Domínios */
+.gx-overlay { position: fixed; inset: 0; z-index: 9320; background: rgba(8, 5, 2, .88); display: flex; align-items: center; justify-content: center; padding: 2vh 1.5vw; } .gx-overlay[hidden] { display: none; }
+.gx-win { width: min(1320px, 97vw); height: 94vh; background: #f3e7c6; color: #2b1d0c; border: 2px solid #8a6a22; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; font-size: 15px; }
+.gx-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #3a2a12; color: #f3dca0; } .gx-top h2 { margin: 0; font-size: 1.3em; color: #f3dca0 !important; }
+.gx-x { background: transparent; border: 1px solid #f3dca0; color: #f3dca0; border-radius: 6px; padding: 4px 12px; cursor: pointer; font-size: 16px; }
+.gx-main { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 0; flex: 1; }
+.gx-nav { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-right: 1px solid rgba(120, 90, 40, .4); overflow-y: auto; }
+.gx-nav button { text-align: left; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(120, 90, 40, .5); background: rgba(255, 255, 255, .4); cursor: pointer; font: inherit; color: inherit; } .gx-nav button[aria-selected=true] { background: #8a6a22; color: #fff8e0; }
+.gx-body { padding: 16px 22px 30px; overflow-y: auto; min-height: 0; }
+.gx-body h3 { margin: 18px 0 6px; color: #5a3d10; border-bottom: 1px solid rgba(120, 90, 40, .4); padding-bottom: 3px; }
+.gx-body .btn { font: inherit; }
+.gx-pros li { color: #245a24; } .gx-cons li { color: #8a2222; }
+@media (max-width: 900px) { .gx-main { grid-template-columns: 1fr; } .gx-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; } }

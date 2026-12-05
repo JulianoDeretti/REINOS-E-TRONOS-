@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tutorial — Kings or Thrones</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📜</text></svg>">
+<link rel="stylesheet" href="css/tutorial.css">
+<link rel="stylesheet" href="css/guia-jogo.css">
+  <link rel="stylesheet" href="css/layout-largo.css">
+  <link rel="stylesheet" href="css/fase-d.css">
+</head>
+<body>
+<div id="tutLoading" class="tpg-loading">Abrindo o pergaminho…</div>
+<div class="tpg hidden" id="tpg">
+  <header class="tpg-head">
+    <div class="tpg-eyebrow">TUTORIAL DO SOBERANO</div>
+    <button class="tbtn tbtn-primary tpg-skip" id="btnSkip" type="button">▶ Jogar agora</button>
+    <h1>Antes de coroar seu reino</h1>
+    <p class="tpg-sub" id="tpgSub">Leitura opcional: leia no seu ritmo ou toque em “Jogar agora” a qualquer momento. O Guia do jogo continua disponível no painel Hoje.</p>
+    <div class="tpg-progress" aria-label="Progresso do tutorial"><div id="tpgBar"></div></div>
+    <div class="tpg-progress-txt" id="tpgProgTxt"></div>
+  </header>
+  <div class="tpg-body">
+    <nav class="tpg-tabs" id="tpgTabs" role="tablist" aria-label="Abas do tutorial"></nav>
+    <main class="tpg-panel" id="tpgPanel" role="tabpanel" tabindex="-1"></main>
+  </div>
+  <footer class="tpg-foot">
+    <button class="tbtn" id="tpgPrev" type="button">◀ Anterior</button>
+    <span class="tpg-foot-mid" id="tpgFootMid"></span>
+    <button class="tbtn tbtn-primary" id="tpgNext" type="button">Próxima ▶</button>
+  </footer>
+</div>
+<script src="js/api.js"></script>
+<script src="js/tutorial-conteudo.js"></script>
+<script src="js/guia-conteudo.js"></script>
+<script src="js/tutorial.js"></script>
+<script src="js/musica.js"></script>
+<script src="js/media.js"></script>
+<script src="js/musica-geral.js"></script>
+<script src="js/aparencia.js"></script>
+</body>
+</html>

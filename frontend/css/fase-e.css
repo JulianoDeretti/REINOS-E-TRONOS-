@@ -1,0 +1,14 @@
+/* Etapa 142 (Fase E): minigames com mais vida */
+.ms-conta { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 96px/1 var(--font-display, serif); color: #ffe27f; text-shadow: 0 6px 0 #6a3a0a, 0 0 30px rgba(255,200,80,.8); pointer-events: none; z-index: 20; }
+.ms-conta.pop { animation: msConta .5s cubic-bezier(.2,1.6,.4,1); } @keyframes msConta { from { transform: scale(2.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ms-conf { position: fixed; width: 9px; height: 12px; z-index: 120; border-radius: 2px; pointer-events: none; animation: msConf 1.5s cubic-bezier(.2,.8,.4,1) forwards; }
+@keyframes msConf { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 60% { transform: translate(var(--dx), var(--dy)) rotate(400deg); } 100% { transform: translate(calc(var(--dx) * 1.2), calc(var(--dy) * -0.4 + 200px)) rotate(720deg); opacity: 0; } }
+.ms-aperta { animation: msAperta .25s ease; } @keyframes msAperta { 40% { transform: scale(.92); } 70% { transform: scale(1.06); } }
+.mg-overlay .mg-body > * { animation: msEntra .35s ease both; } .mg-overlay .mg-body > *:nth-child(2) { animation-delay: .05s; } .mg-overlay .mg-body > *:nth-child(3) { animation-delay: .1s; } .mg-overlay .mg-body > *:nth-child(4) { animation-delay: .15s; }
+@keyframes msEntra { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.mg-overlay .mg-body button:not(:disabled) { transition: transform .12s, box-shadow .2s; } .mg-overlay .mg-body button:not(:disabled):hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 14px rgba(0,0,0,.25), 0 0 12px rgba(244,209,110,.45); }
+.mg-overlay .mg-end .mg-badge { animation: msSelo .8s cubic-bezier(.2,1.6,.4,1); } @keyframes msSelo { from { transform: scale(3) rotate(-25deg); opacity: 0; } }
+.mg-overlay .mg-end .mg-score { animation: msSelo .8s .15s cubic-bezier(.2,1.6,.4,1) both; }
+.ar-overlay canvas { transition: filter .2s; }
+@media (prefers-reduced-motion: reduce) { .ms-conta, .ms-conf, .ms-aperta, .mg-overlay .mg-body > *, .mg-overlay .mg-end .mg-badge, .mg-overlay .mg-end .mg-score { animation: none !important; } }
+html.a11y-rm .mg-overlay * { animation: none !important; }

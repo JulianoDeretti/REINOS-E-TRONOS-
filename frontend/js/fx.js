@@ -20,7 +20,7 @@
   // ================================================================ PARTÍCULAS (estação / brasas)
   let canvas = null, ctx = null, parts = [], mode = '', raf = 0, last = 0;
   const KINDS = { primavera: { n: 26, col: ['#ffc2d1', '#fff0f5', '#ffd6e0'], vy: [14, 30], vx: [-10, 14], size: [3, 6], shape: 'petal' }, verão: { n: 24, col: ['#fff3a0', '#ffe066'], vy: [-6, 6], vx: [-8, 8], size: [1.6, 3.2], shape: 'fly' }, outono: { n: 26, col: ['#e0883a', '#c0562a', '#d9a441', '#a8431f'], vy: [20, 42], vx: [-22, 18], size: [4, 7], shape: 'leaf' }, inverno: { n: 46, col: ['#ffffff', '#dff1ff'], vy: [16, 34], vx: [-8, 8], size: [1.4, 3.4], shape: 'snow' }, brasas: { n: 34, col: ['#ffb347', '#ff7a1a', '#ffd27a'], vy: [-34, -14], vx: [-10, 10], size: [1.2, 3], shape: 'ember' } };
-  const seasonOf = (day) => ['primavera', 'verão', 'outono', 'inverno'][Math.floor((((day || 1) - 1) % 80) / 20)];
+  const seasonOf = (day) => ['primavera', 'verão', 'outono', 'inverno'][Math.floor((((day || 1) - 1) % 400) / 100)];
   function seed(kind, w, h, init) { const k = KINDS[kind]; const p = { x: rnd(0, w), y: init ? rnd(0, h) : (k.vy[0] < 0 ? h + 10 : -10), vx: rnd(...k.vx), vy: rnd(...k.vy), s: rnd(...k.size), c: k.col[Math.floor(Math.random() * k.col.length)], r: rnd(0, 6.28), vr: rnd(-1.5, 1.5), ph: rnd(0, 6.28), a: rnd(.35, .75) }; return p; }
   function startParticles(kind) {
     if (calm() || !KINDS[kind]) { stopParticles(); return; } if (mode === kind && raf) return; mode = kind;

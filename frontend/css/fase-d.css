@@ -1,0 +1,43 @@
+/* Etapa 141 (Fase D): 5 aparências, panorama realista e player do YouTube */
+/* ---- aparências (Clássico = padrão; Noite = data-theme dark) ---- */
+html[data-visual="floresta"] { --gold: #8fbf5a; --gold-bright: #b8e07a; --gold-dim: #4f7a2e; --season-accent: #8fbf5a; --hud-line: linear-gradient(90deg, transparent, #b8e07a, transparent); --wood-dark: #1f3a22; --wood: #2f5a32; --wood-light: #6f9a5a; --crimson: #8a3a2a; }
+html[data-visual="floresta"] body { background: radial-gradient(ellipse at 50% 0%, #2a4a2a 0%, #13261a 55%, #08120c 100%) fixed; }
+html[data-visual="floresta"] .dash-topbar { background-image: linear-gradient(180deg, #24452a, #13281a 72%, #0c1c12) !important; }
+html[data-visual="floresta"] .dash-nav { background: linear-gradient(180deg, #1c3a22, #0c1a10) !important; }
+html[data-visual="floresta"] .dash-main { background-color: #12241a !important; background-image: radial-gradient(ellipse at 50% -10%, rgba(143,191,90,.14), transparent 60%) !important; }
+html[data-visual="gelo"] { --gold: #9fc4e8; --gold-bright: #d6ecff; --gold-dim: #4f7aa8; --season-accent: #9fc4e8; --hud-line: linear-gradient(90deg, transparent, #d6ecff, transparent); --wood-dark: #18304a; --wood: #2a4a6a; --wood-light: #7a9ab8; }
+html[data-visual="gelo"] body { background: radial-gradient(ellipse at 50% 0%, #2a4466 0%, #132238 55%, #08101c 100%) fixed; }
+html[data-visual="gelo"] .dash-topbar { background-image: linear-gradient(180deg, #2a4a70, #16294a 72%, #0e1c34) !important; }
+html[data-visual="gelo"] .dash-nav { background: linear-gradient(180deg, #1a3050, #0c1828) !important; }
+html[data-visual="gelo"] .dash-main { background-color: #0f1d30 !important; background-image: radial-gradient(ellipse at 50% -10%, rgba(214,236,255,.14), transparent 60%) !important; }
+html[data-visual="brasas"] { --gold: #e0703a; --gold-bright: #ffb070; --gold-dim: #8a3a1a; --season-accent: #e0703a; --hud-line: linear-gradient(90deg, transparent, #ffb070, transparent); --wood-dark: #2a0e0e; --wood: #4a1a14; --wood-light: #9a4a3a; }
+html[data-visual="brasas"] body { background: radial-gradient(ellipse at 50% 0%, #4a1a14 0%, #220a0a 55%, #100404 100%) fixed; }
+html[data-visual="brasas"] .dash-topbar { background-image: linear-gradient(180deg, #4a1a16, #2a0c0c 72%, #1a0606) !important; }
+html[data-visual="brasas"] .dash-nav { background: linear-gradient(180deg, #2e0f0d, #160505) !important; }
+html[data-visual="brasas"] .dash-main { background-color: #1c0808 !important; background-image: radial-gradient(ellipse at 50% -10%, rgba(255,140,60,.16), transparent 60%) !important; }
+html[data-visual] .btn-primary { background: linear-gradient(180deg, var(--gold-bright), var(--gold)); border-color: var(--gold-dim); color: #1a1208; }
+/* seletor */
+.ap-pop { position: fixed; right: 12px; top: 64px; z-index: 74; width: min(560px, calc(100vw - 24px)); background: #1f1710; color: #f4ead2; border: 1px solid rgba(201,162,39,.7); border-radius: 12px; padding: 12px; box-shadow: 0 12px 36px rgba(0,0,0,.6); } .ap-pop[hidden] { display: none; }
+.ap-head { display: flex; justify-content: space-between; align-items: center; } .ap-x { background: none; border: 0; color: #f4ead2; font-size: 18px; cursor: pointer; } .ap-sub { color: #d9c9a3; font-size: 13px; margin: 4px 0 10px; }
+.ap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; } .ap-op { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 8px; border-radius: 10px; border: 2px solid rgba(255,255,255,.15); background: #2a2016; color: #f4ead2; cursor: pointer; } .ap-op.on { border-color: #f4d16e; box-shadow: 0 0 12px rgba(244,209,110,.4); } .ap-op small { color: #d9c9a3; font-size: 11.5px; }
+.ap-prev { height: 54px; border-radius: 6px; position: relative; display: block; } .ap-prev i { position: absolute; width: 22px; height: 12px; border-radius: 4px; bottom: 8px; } .ap-prev i:first-child { left: 8px; } .ap-prev i:last-child { right: 8px; border: 2px solid; }
+.ap-flut { position: fixed; right: 14px; top: 14px; z-index: 40; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(201,162,39,.7); background: rgba(20,14,8,.8); color: #fff; font-size: 18px; cursor: pointer; }
+/* ---- panorama realista ---- */
+.pano-real .pano-bird { animation: prAve 7s ease-in-out infinite; } @keyframes prAve { 50% { transform: translate(-30px, -6px); } }
+.pano-real .pano-flag { transform-box: fill-box; transform-origin: left center; animation: prBand 1.6s ease-in-out infinite; } @keyframes prBand { 50% { transform: skewY(6deg) scaleX(.88); } }
+.pano-real .pano-river-shine { animation: prBrilho 3s ease-in-out infinite; } @keyframes prBrilho { 50% { opacity: .1; } }
+@media (prefers-reduced-motion: reduce) { .pano-real .pano-bird, .pano-real .pano-flag, .pano-real .pano-river-shine { animation: none; } }
+html.a11y-rm .pano-real * { animation: none !important; }
+/* ---- música: botão geral e player do YouTube ---- */
+.mg-btn { position: fixed; left: 14px; bottom: 14px; z-index: 45; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #c9a227; background: radial-gradient(circle at 35% 30%, #4a3a8a, #1a1440); color: #fff; font-size: 20px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+.mg-btn.off { filter: grayscale(1); opacity: .75; } .mg-btn.on { animation: mgPulsa 2.4s ease-in-out infinite; } @keyframes mgPulsa { 50% { box-shadow: 0 0 0 8px rgba(201,162,39,.15), 0 4px 14px rgba(0,0,0,.5); } }
+.mg-pop { position: fixed; left: 14px; bottom: 70px; z-index: 76; width: min(360px, calc(100vw - 28px)); background: #1f1710; color: #f4ead2; border: 1px solid rgba(201,162,39,.7); border-radius: 12px; padding: 12px; box-shadow: 0 12px 36px rgba(0,0,0,.6); font-size: 14px; } .mg-pop[hidden] { display: none; }
+.mg-pop h4 { margin: 0 0 6px; color: #f2d37a; } .mg-row { display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap; } .mg-row input[type=url], .mg-row input[type=text] { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 6px; border: 1px solid #c9a227; background: #fff8e6; color: #2a1a06; }
+.mg-b { background: #3a2c1b; color: #f4ead2; border: 1px solid rgba(201,162,39,.6); border-radius: 8px; padding: 6px 10px; cursor: pointer; } .mg-b.on { background: #5a431f; } .mg-msg { color: #ffb4a0; min-height: 1em; font-size: 12.5px; } .mg-small { color: #d9c9a3; font-size: 12px; }
+.yt-dock { position: fixed; right: 14px; bottom: 70px; z-index: 70; width: 300px; background: #111; border: 2px solid #c9a227; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.6); } .yt-dock.mini { width: 180px; } .yt-dock.mini iframe { height: 0; }
+.yt-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: #2a1f12; color: #f4ead2; font-size: 12.5px; } .yt-bar b { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .yt-bar button { background: none; border: 0; color: #f4ead2; cursor: pointer; font-size: 14px; }
+.yt-dock iframe { display: block; width: 100%; height: 169px; border: 0; }
+@media (max-width: 600px) { .yt-dock { right: 6px; left: 6px; width: auto; bottom: 64px; } }
+
+/* Etapa 143: caixa do progresso salvo */
+.save-box { margin-bottom: 16px; } .save-box code { word-break: break-all; background: rgba(0,0,0,.08); padding: 2px 6px; border-radius: 4px; } .save-pasta { font-size: 14px; }

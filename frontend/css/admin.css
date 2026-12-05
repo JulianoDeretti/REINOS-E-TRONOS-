@@ -1,0 +1,18 @@
+/* Etapa 97: painel do administrador. Uma ferramenta de teste: painel escuro fixo (igual nos dois temas) para nunca se confundir com a interface do jogo. */
+.adm-btn{margin:6px 8px;padding:6px 10px;border:2px solid #c0392b;border-radius:6px;background:rgba(192,57,43,.15);color:inherit;font:inherit;cursor:pointer}
+.adm-btn:hover,.adm-btn:focus-visible{background:rgba(192,57,43,.35)}
+.adm-back{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px}
+.adm{width:min(1180px,100%);height:min(92vh,900px);display:flex;flex-direction:column;background:#1d1a16;color:#f1e6cf;border:2px solid #c0392b;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px}
+.adm *{box-sizing:border-box} .adm h2{margin:0;font-size:1.15em} .adm h3{margin:0 0 4px;font-size:1em} .adm small,.adm .adm-hint{opacity:.75}
+.adm-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #4a3c28} .adm-head select{max-width:360px}
+.adm-body{flex:1;display:flex;min-height:0} .adm-nav{flex:0 0 190px;overflow:auto;padding:8px;border-right:1px solid #4a3c28;display:flex;flex-direction:column;gap:4px}
+.adm-nav button{text-align:left;padding:7px 9px;border:1px solid transparent;border-radius:5px;background:transparent;color:inherit;font:inherit;cursor:pointer} .adm-nav button:hover{background:#2b2620} .adm-nav button.on{background:#3a2e20;border-color:#c0392b}
+.adm-main{flex:1;overflow:auto;padding:12px 14px} .adm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.adm-card{padding:10px;border:1px solid #4a3c28;border-radius:8px;background:#241f19} .adm-card.danger{border-color:#c0392b} .adm-card p{margin:2px 0 8px}
+.adm-f{display:flex;flex-direction:column;gap:2px;margin:6px 0} .adm-f label{font-size:12px;opacity:.85} .adm-fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px 8px}
+.adm input[type=text],.adm input[type=number],.adm select,.adm textarea{width:100%;padding:6px 8px;border:1px solid #6b5a3a;border-radius:5px;background:#2b2620;color:#f1e6cf;font:inherit} .adm textarea{font-family:ui-monospace,Menlo,Consolas,monospace;min-height:110px}
+.adm button.go{padding:6px 12px;border:1px solid #6b5a3a;border-radius:5px;background:#3a2e20;color:#f1e6cf;font:inherit;cursor:pointer} .adm button.go:hover,.adm button.go:focus-visible{background:#5a4528} .adm .danger button.go{border-color:#c0392b}
+.adm-msg{margin:0 0 10px;padding:8px 10px;border-radius:6px;border:1px solid #4a7c3a;background:rgba(74,124,58,.2)} .adm-msg.err{border-color:#c0392b;background:rgba(192,57,43,.22)}
+.adm table{width:100%;border-collapse:collapse;font-size:12.5px} .adm th,.adm td{padding:4px 6px;border-bottom:1px solid #3a2e20;text-align:left;vertical-align:top;max-width:360px;overflow:hidden;text-overflow:ellipsis} .adm th{position:sticky;top:0;background:#241f19}
+.adm-scroll{overflow:auto;max-height:52vh;border:1px solid #3a2e20;border-radius:6px} .adm-flag{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #4a3c28;border-radius:6px;margin:6px 0;background:#241f19}
+@media (max-width:760px){.adm-body{flex-direction:column}.adm-nav{flex:0 0 auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid #4a3c28}}

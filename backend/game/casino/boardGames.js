@@ -1,0 +1,110 @@
+// game/casino/boardGames.js — 9 jogos de tabuleiro contra IA: velha, conecta 4, gomoku, reversi, damas, nim, mancala, pontinhos, batalha naval.
+const K = require('./kit'); const { board } = require('./board'); const { base, finish, say, Z, engine, rnd, ri, shuf } = K;
+const cl = (a) => a.slice(); const sym = (v, a, b) => (v === 0 ? a : v === 1 ? b : '');
+const cellG = (arr, st, mv, opt = {}) => arr.map((v, i) => { const m = mv.includes(i); return { id: i, t: opt.t ? opt.t(v, i) : sym(v - 1, '✕', '◯'), cls: (v === 1 ? 'p' : v === 2 ? 'a' : '') + (m ? ' go' : '') + (st.last === i ? ' last' : ''), act: m ? { m: i } : null }; });
+// ---------- linhas de N em grade
+function runs(b, W, H, N, who) { let c = 0; const dirs = [[1, 0], [0, 1], [1, 1], [1, -1]]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (const [dx, dy] of dirs) { const ex = x + dx * (N - 1), ey = y + dy * (N - 1); if (ex < 0 || ex >= W || ey < 0 || ey >= H) continue; let m = 0, o = 0; for (let k = 0; k < N; k++) { const v = b[(y + dy * k) * W + x + dx * k]; if (v === who) m++; else if (v) o++; } if (!o && m) c += [0, 1, 10, 100, 1000][m] || 0; } return c; }
+const winN = (b, W, H, N) => { for (const w of [1, 2]) { const dirs = [[1, 0], [0, 1], [1, 1], [1, -1]]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (b[y * W + x] !== w) continue; for (const [dx, dy] of dirs) { let k = 1; while (k < N) { const xx = x + dx * k, yy = y + dy * k; if (xx < 0 || xx >= W || yy < 0 || yy >= H || b[yy * W + xx] !== w) break; k++; } if (k >= N) return w; } } } return 0; };
+const endBy = (W, H, N) => (s) => { const w = winN(s, W, H, N); return w === 1 ? 'p' : w === 2 ? 'a' : s.every((v) => v) ? 'd' : null; };
+const velha = board({
+  key: 'velha', name: 'Jogo da Velha', icon: '❌', blurb: 'O clássico — mas a IA calcula tudo.', rules: 'Faça 3 em linha (horizontal, vertical ou diagonal) antes da IA. Nos níveis Difícil e Mestre a IA joga perfeito: empatar já é um bom resultado (a aposta volta).',
+  init: () => Array(9).fill(0), moves: (s) => s.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0), play: (s, m, p) => { const t = cl(s); t[m] = p + 1; return t; }, end: endBy(3, 3, 3), score: () => 0, depth: [1, 2, 9, 9], cells: (s, st, mv) => Z.grid('Seu símbolo: ✕', 3, cellG(s, st, mv)), why: (s, e) => (e === 'd' ? 'Deu velha.' : e === 'p' ? 'Você fez 3 em linha.' : 'A IA fez 3 em linha.'),
+});
+const c4 = { W: 7, H: 6 };
+const conecta4 = board({
+  key: 'c4', name: 'Conecta 4', icon: '🔴', blurb: 'Solte as fichas e ligue 4.', rules: 'Escolha uma coluna para soltar sua ficha (🔴). Ligue 4 na horizontal, vertical ou diagonal antes da IA (🟡). A IA enxerga várias jogadas à frente conforme a dificuldade.',
+  init: () => Array(42).fill(0), moves: (s) => [0, 1, 2, 3, 4, 5, 6].filter((c) => !s[c]), order: (ms) => ms.sort((a, b) => Math.abs(a - 3) - Math.abs(b - 3)),
+  play: (s, c, p) => { const t = cl(s); for (let y = 5; y >= 0; y--) if (!t[y * 7 + c]) { t[y * 7 + c] = p + 1; break; } return t; }, end: endBy(7, 6, 4), score: (s) => runs(s, 7, 6, 4, 1) - runs(s, 7, 6, 4, 2), depth: [2, 4, 6, 7],
+  cells: (s, st, mv) => Z.grid('Clique na coluna', 7, s.map((v, i) => ({ id: i, t: v ? '●' : '', cls: (v === 1 ? 'rd' : v === 2 ? 'yl' : '') + (mv.includes(i % 7) ? ' go' : ''), act: mv.includes(i % 7) ? { m: i % 7 } : null })), { round: true }), why: (s, e) => (e === 'p' ? 'Você ligou 4.' : e === 'a' ? 'A IA ligou 4.' : 'Tabuleiro cheio.'),
+});
+const gomoku = board({
+  key: 'gomoku', name: 'Gomoku', icon: '⚫', blurb: 'Ligue 5 pedras num tabuleiro 9×9.', rules: 'Coloque uma pedra por vez. Quem ligar 5 em linha primeiro vence. A IA bloqueia suas sequências e monta as dela.',
+  init: () => Array(81).fill(0),
+  moves: (s) => { const o = []; let any = false; for (let i = 0; i < 81; i++) { if (s[i]) { any = true; continue; } const x = i % 9, y = (i / 9) | 0; let near = false; for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && xx < 9 && yy >= 0 && yy < 9 && s[yy * 9 + xx]) { near = true; break; } } if (near) o.push(i); } return any ? o : [40]; },
+  pmoves: (s) => s.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0),
+  play: (s, m, p) => { const t = cl(s); t[m] = p + 1; return t; }, end: endBy(9, 9, 5), score: (s) => runs(s, 9, 9, 5, 1) - runs(s, 9, 9, 5, 2) * 1.1, depth: [1, 2, 3, 3], order: (ms) => ms.sort((a, b) => Math.abs(a % 9 - 4) + Math.abs(((a / 9) | 0) - 4) - Math.abs(b % 9 - 4) - Math.abs(((b / 9) | 0) - 4)),
+  cells: (s, st) => { const mv = st.status === 'play' && st.turn === 0 ? s.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0) : []; return Z.grid('Ligue 5', 9, cellG(s, st, mv, { t: (v) => (v === 1 ? '●' : v === 2 ? '○' : '') }), { small: true }); }, why: (s, e) => (e === 'p' ? 'Você ligou 5.' : e === 'a' ? 'A IA ligou 5.' : 'Empate.'),
+});
+// ---------- reversi
+const D8 = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+function flips(s, i, w) { const x = i % 8, y = (i / 8) | 0, out = []; if (s[i]) return out; for (const [dx, dy] of D8) { const line = []; let xx = x + dx, yy = y + dy; while (xx >= 0 && xx < 8 && yy >= 0 && yy < 8 && s[yy * 8 + xx] === 3 - w) { line.push(yy * 8 + xx); xx += dx; yy += dy; } if (line.length && xx >= 0 && xx < 8 && yy >= 0 && yy < 8 && s[yy * 8 + xx] === w) out.push(...line); } return out; }
+const W8 = [100, -20, 10, 5, 5, 10, -20, 100, -20, -50, -2, -2, -2, -2, -50, -20, 10, -2, 5, 1, 1, 5, -2, 10, 5, -2, 1, 0, 0, 1, -2, 5, 5, -2, 1, 0, 0, 1, -2, 5, 10, -2, 5, 1, 1, 5, -2, 10, -20, -50, -2, -2, -2, -2, -50, -20, 100, -20, 10, 5, 5, 10, -20, 100];
+const rmoves = (s, p) => { const o = []; for (let i = 0; i < 64; i++) if (flips(s, i, p + 1).length) o.push(i); return o; };
+const reversi = board({
+  key: 'reversi', name: 'Reversi', icon: '⚪', blurb: 'Cerque e vire as peças do rival.', rules: 'Posicione uma peça cercando peças da IA em linha reta: elas viram suas. Se não houver jogada, a vez passa. Quando o tabuleiro encher (ou ninguém puder jogar), vence quem tiver mais peças. Os cantos valem muito!',
+  init: () => { const s = Array(64).fill(0); s[27] = 2; s[36] = 2; s[28] = 1; s[35] = 1; return s; }, moves: rmoves,
+  play: (s, m, p) => { const t = cl(s); for (const f of flips(s, m, p + 1)) t[f] = p + 1; t[m] = p + 1; return t; },
+  end: (s) => { if (s.every((v) => v) || (!rmoves(s, 0).length && !rmoves(s, 1).length)) { const a = s.filter((v) => v === 1).length, b = s.filter((v) => v === 2).length; return a > b ? 'p' : b > a ? 'a' : 'd'; } return null; },
+  score: (s) => { let v = 0; for (let i = 0; i < 64; i++) v += (s[i] === 1 ? 1 : s[i] === 2 ? -1 : 0) * W8[i]; return v + (rmoves(s, 0).length - rmoves(s, 1).length) * 6; }, depth: [1, 2, 4, 5], order: (ms) => ms.sort((a, b) => W8[b] - W8[a]),
+  cells: (s, st, mv) => Z.grid('Você: ⚫ — IA: ⚪', 8, cellG(s, st, mv, { t: (v) => (v === 1 ? '⚫' : v === 2 ? '⚪' : '') }), { green: true }), why: (s, e) => `Placar final: ${s.filter((v) => v === 1).length} x ${s.filter((v) => v === 2).length}.`,
+  final: (s) => { const a = s.filter((v) => v === 1).length, b = s.filter((v) => v === 2).length; return a > b ? 'win' : b > a ? 'lose' : 'draw'; },
+});
+// ---------- damas (regra inglesa com captura obrigatória, rei anda 1 casa; jogador = peças 1/3 subindo, IA = 2/4 descendo)
+const own = (v, p) => v && (v - 1) % 2 === p; const isK = (v) => v > 2;
+const dirsOf = (v, p) => (isK(v) ? [[-1, -1], [-1, 1], [1, -1], [1, 1]] : p === 0 ? [[-1, -1], [1, -1]] : [[-1, 1], [1, 1]]);
+function caps(b, i, p) { const o = [], x = i % 8, y = (i / 8) | 0; for (const [dx, dy] of dirsOf(b[i], p)) { const mx = x + dx, my = y + dy, tx = x + 2 * dx, ty = y + 2 * dy; if (tx < 0 || tx > 7 || ty < 0 || ty > 7) continue; if (b[my * 8 + mx] && !own(b[my * 8 + mx], p) && !b[ty * 8 + tx]) o.push(i + '>' + (ty * 8 + tx)); } return o; }
+function simple(b, i, p) { const o = [], x = i % 8, y = (i / 8) | 0; for (const [dx, dy] of dirsOf(b[i], p)) { const tx = x + dx, ty = y + dy; if (tx >= 0 && tx < 8 && ty >= 0 && ty < 8 && !b[ty * 8 + tx]) o.push(i + '>' + (ty * 8 + tx)); } return o; }
+const dmoves = (s, p) => { const b = s.b; if (s.chain != null) return own(b[s.chain], p) ? caps(b, s.chain, p) : []; let c = []; for (let i = 0; i < 64; i++) if (own(b[i], p)) c.push(...caps(b, i, p)); if (c.length) return c; for (let i = 0; i < 64; i++) if (own(b[i], p)) c.push(...simple(b, i, p)); return c; };
+const damas = board({
+  key: 'damas', name: 'Damas', icon: '♟️', two: true, blurb: 'Damas com captura obrigatória.', rules: 'Mova suas peças (⚫, sobem o tabuleiro) em diagonal. Pular sobre uma peça da IA captura — e capturar é OBRIGATÓRIO (e pode encadear). Chegando ao topo a peça vira Dama (👑) e anda para trás também. Vence quem capturar tudo ou deixar o rival sem jogadas. Clique na peça e depois no destino.',
+  init: () => { const b = Array(64).fill(0); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2 === 1) { if (y < 3) b[y * 8 + x] = 2; else if (y > 4) b[y * 8 + x] = 1; } return { b, chain: null }; },
+  moves: dmoves, again: (s) => s.chain != null,
+  play: (s, m, p) => { const [f, t] = m.split('>').map(Number); const b = cl(s.b); const v = b[f]; b[f] = 0; const cap = Math.abs(t - f) > 9; if (cap) b[(f + t) / 2] = 0; const ty = (t / 8) | 0; let nv = v; if (!isK(v) && ((p === 0 && ty === 0) || (p === 1 && ty === 7))) nv = v + 2; b[t] = nv; const ns = { b, chain: null }; if (cap && nv === v && caps(b, t, p).length) ns.chain = t; return ns; },
+  end: (s, p) => { const pc = s.b.filter((v) => own(v, 0)).length, ac = s.b.filter((v) => own(v, 1)).length; if (!ac) return 'p'; if (!pc) return 'a'; const ms = dmoves(s, p); if (!ms.length) return p === 0 ? 'a' : 'p'; return null; },
+  score: (s) => { let v = 0; for (let i = 0; i < 64; i++) { const c = s.b[i]; if (!c) continue; const val = (isK(c) ? 175 : 100 + (own(c, 0) ? 7 - ((i / 8) | 0) : (i / 8) | 0) * 4); v += own(c, 0) ? val : -val; } return v; }, depth: [1, 3, 5, 7],
+  cells: (s, st, mv) => { const froms = new Set(mv.map((m) => +m.split('>')[0])); return Z.grid('Você: ⚫ — IA: ⚪', 8, s.b.map((v, i) => ({ id: i, t: v ? (isK(v) ? '👑' : '●') : '', cls: ((((i % 8) + ((i / 8) | 0)) % 2) ? 'dk' : 'lt') + (v && own(v, 0) ? ' p' : v ? ' a' : '') + (froms.has(i) ? ' go' : '') })), { checker: true }); },
+  why: (s, e) => (e === 'p' ? 'Você venceu a partida de damas.' : 'A IA venceu a partida de damas.'),
+});
+// ---------- nim
+const nim = board({
+  key: 'nim', name: 'Nim', icon: '🪨', blurb: 'Quem pegar a última pedra vence.', rules: 'Há 3 montes de pedras (3, 5 e 7). Na sua vez escolha UM monte e retire quantas pedras quiser dele. Quem pegar a ÚLTIMA pedra do jogo vence. É um jogo de matemática: no Mestre a IA joga perfeito (se você jogar perfeito também, quem começa decide).',
+  init: () => [3, 5, 7], moves: (s) => { const o = []; s.forEach((h, i) => { for (let k = 1; k <= h; k++) o.push(i + ':' + k); }); return o; },
+  play: (s, m) => { const [i, k] = m.split(':').map(Number); const t = cl(s); t[i] -= k; return t; },
+  end: (s, p) => (s.every((h) => !h) ? (p === 0 ? 'a' : 'p') : null), score: () => 0, depth: [1, 1, 1, 1],
+  pick: (s, st, ms) => { const lv = st.lvl, perfect = [0.1, 0.5, 0.85, 1][lv]; if (rnd(st) < perfect) { const x = s.reduce((a, b) => a ^ b, 0); if (x) for (let i = 0; i < 3; i++) { const t = s[i] ^ x; if (t < s[i]) return i + ':' + (s[i] - t); } } return ms[ri(st, ms.length)]; },
+  cells: (s, st, mv) => Z.btns ? [Z.text('Montes', s.map((h, i) => `Monte ${i + 1}: ${'🪨'.repeat(h) || '—'} (${h})`)), Z.btns('Retirar pedras', mv.map((m) => { const [i, k] = m.split(':'); return { t: `M${+i + 1} −${k}`, act: { m } }; }))] : [],
+  why: (s, e) => (e === 'p' ? 'Você pegou a última pedra.' : 'A IA pegou a última pedra.'),
+});
+// ---------- mancala (kalah)
+const mancala = board({
+  key: 'mancala', name: 'Mancala', icon: '🫘', blurb: 'Semeie sementes e capture as da IA.', rules: 'Cada cova tem 4 sementes. Escolha uma das suas covas (embaixo): as sementes são semeadas uma a uma no sentido anti-horário, incluindo o seu depósito (à direita). Terminar no depósito dá jogada extra; terminar numa cova sua vazia captura as sementes da cova oposta. Quando um lado esvazia, o outro leva o resto. Mais sementes no depósito vence.',
+  init: () => [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], moves: (s, p) => { const o = []; for (let i = 0; i < 6; i++) if (s[p * 7 + i]) o.push(p * 7 + i); return o; }, again: (s) => !!s.again,
+  play: (s, m, p) => { const t = cl(s); t.again = false; let n = t[m]; t[m] = 0; let i = m; const skip = p === 0 ? 13 : 6; while (n) { i = (i + 1) % 14; if (i === skip) continue; t[i]++; n--; } const store = p * 7 + 6; if (i === store) t.again = true; else if (i >= p * 7 && i < p * 7 + 6 && t[i] === 1 && t[12 - i]) { t[store] += t[12 - i] + 1; t[i] = 0; t[12 - i] = 0; } return t; },
+  end: (s) => { const a = s.slice(0, 6).every((v) => !v), b = s.slice(7, 13).every((v) => !v); if (!a && !b) return null; const P = s[6] + s.slice(0, 6).reduce((x, y) => x + y, 0), A = s[13] + s.slice(7, 13).reduce((x, y) => x + y, 0); return P > A ? 'p' : A > P ? 'a' : 'd'; },
+  score: (s) => s[6] - s[13] + (s.slice(0, 6).reduce((x, y) => x + y, 0) - s.slice(7, 13).reduce((x, y) => x + y, 0)) * 0.1, depth: [1, 3, 5, 7],
+  cells: (s, st, mv) => { const top = []; for (let i = 12; i >= 7; i--) top.push({ id: i, t: String(s[i]), cls: 'a' }); const bot = []; for (let i = 0; i < 6; i++) bot.push({ id: i, t: String(s[i]), cls: 'p' + (mv.includes(i) ? ' go' : ''), act: mv.includes(i) ? { m: i } : null }); return [Z.text('Placar', [`Seu depósito: ${s[6]}  —  Depósito da IA: ${s[13]}`]), Z.grid('Covas da IA', 6, top), Z.grid('Suas covas (clique)', 6, bot)]; },
+  why: (s) => `Depósitos: ${s[6]} x ${s[13]}.`, final: (s) => { const P = s[6] + s.slice(0, 6).reduce((x, y) => x + y, 0), A = s[13] + s.slice(7, 13).reduce((x, y) => x + y, 0); return P > A ? 'win' : A > P ? 'lose' : 'draw'; },
+});
+// ---------- pontinhos (4x4 caixas): grade 9x9 de células (pontos, arestas, caixas)
+const EDG = []; for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) if ((x + y) % 2 === 1) EDG.push(y * 9 + x);
+const boxSides = (b, x, y) => [(y - 1) * 9 + x, (y + 1) * 9 + x, y * 9 + x - 1, y * 9 + x + 1].filter((i) => b[i]).length;
+const boxesOf = (i) => { const x = i % 9, y = (i / 9) | 0, o = []; if (y % 2 === 0) { if (y > 0) o.push((y - 1) * 9 + x); if (y < 8) o.push((y + 1) * 9 + x); } else { if (x > 0) o.push(y * 9 + x - 1); if (x < 8) o.push(y * 9 + x + 1); } return o; };
+const dots = board({
+  key: 'pontinhos', name: 'Pontinhos', icon: '🔲', blurb: 'Feche mais quadrados que a IA.', rules: 'Na sua vez, ligue dois pontos vizinhos com um traço. Quem fechar o 4º lado de um quadrado fica com ele e JOGA DE NOVO. No fim vence quem tiver mais quadrados. Cuidado: dar o 3º lado de um quadrado entrega ele ao rival!',
+  init: () => ({ b: Array(81).fill(0), own: {} }), moves: (s) => EDG.filter((i) => !s.b[i]), again: (s) => !!s.again,
+  play: (s, m, p) => { const b = cl(s.b); b[m] = p + 1; const own = { ...s.own }; let got = 0; for (const c of boxesOf(m)) { const x = c % 9, y = (c / 9) | 0; if (!own[c] && boxSides(b, x, y) === 4) { own[c] = p + 1; got++; } } return { b, own, again: got > 0 }; },
+  end: (s) => { const n = Object.keys(s.own).length; if (n < 16) return null; const a = Object.values(s.own).filter((v) => v === 1).length; return a > 8 ? 'p' : a < 8 ? 'a' : 'd'; }, score: () => 0, depth: [1, 1, 1, 1],
+  pick: (s, st, ms) => { const lv = st.lvl; const closes = ms.filter((m) => boxesOf(m).some((c) => !s.own[c] && boxSides(s.b, c % 9, (c / 9) | 0) === 3)); const safe = ms.filter((m) => !boxesOf(m).some((c) => !s.own[c] && boxSides(s.b, c % 9, (c / 9) | 0) === 2)); if (closes.length && rnd(st) < [0.6, 0.9, 1, 1][lv]) return closes[ri(st, closes.length)]; if (safe.length && rnd(st) < [0.2, 0.7, 0.95, 1][lv]) return safe[ri(st, safe.length)]; if (lv >= 2) { /* sacrifica o menor: escolhe a aresta que entrega menos caixas (3ºs lados) */ let best = ms[0], bs = 99; for (const m of ms) { const sc = boxesOf(m).filter((c) => !s.own[c] && boxSides(s.b, c % 9, (c / 9) | 0) === 2).length; if (sc < bs) { bs = sc; best = m; } } return best; } return ms[ri(st, ms.length)]; },
+  cells: (s, st, mv) => { const a = Object.values(s.own).filter((v) => v === 1).length, b = Object.values(s.own).filter((v) => v === 2).length; const cells = []; for (let i = 0; i < 81; i++) { const x = i % 9, y = (i / 9) | 0; if (x % 2 === 0 && y % 2 === 0) cells.push({ id: i, t: '•', cls: 'dot' }); else if ((x + y) % 2 === 1) { const v = s.b[i], can = mv.includes(i); cells.push({ id: i, t: '', cls: 'edge ' + (y % 2 ? 'v' : 'h') + (v === 1 ? ' p' : v === 2 ? ' a' : '') + (can ? ' go' : ''), act: can ? { m: i } : null }); } else cells.push({ id: i, t: s.own[i] === 1 ? 'V' : s.own[i] === 2 ? 'IA' : '', cls: 'box' + (s.own[i] === 1 ? ' p' : s.own[i] === 2 ? ' a' : '') }); } return [Z.text('Quadrados', [`Você: ${a}  —  IA: ${b}  (16 no total)`]), Z.grid('Clique num traço', 9, cells, { dots: true })]; },
+  why: (s) => `Quadrados: você ${Object.values(s.own).filter((v) => v === 1).length} x IA ${Object.values(s.own).filter((v) => v === 2).length}.`,
+});
+// ---------- batalha naval (informação oculta): 8x8, navios 4,3,3,2
+const SZ = [4, 3, 3, 2];
+function place(st) { const g = Array(64).fill(0); let id = 1; for (const L of SZ) { for (let t = 0; t < 500; t++) { const h = rnd(st) < 0.5, x = ri(st, h ? 9 - L : 8), y = ri(st, h ? 8 : 9 - L); const cs = []; for (let k = 0; k < L; k++) cs.push((y + (h ? 0 : k)) * 8 + x + (h ? k : 0)); if (cs.every((c) => !g[c])) { cs.forEach((c) => (g[c] = id)); break; } } id++; } return g; }
+const sunk = (g, shots, id) => g.every((v, i) => v !== id || shots[i]);
+const allSunk = (g, shots) => g.every((v, i) => !v || shots[i]);
+function aiShoot(st) { const sh = st.aShots, g = st.pGrid, lv = st.lvl; const open = []; for (let i = 0; i < 64; i++) if (!sh[i]) open.push(i);
+  const hits = []; for (let i = 0; i < 64; i++) if (sh[i] === 2 && g[i] && !sunk(g, sh.map((v) => !!v), g[i])) hits.push(i);
+  if (lv >= 1 && hits.length) { const cand = new Set(); for (const h of hits) { const x = h % 8, y = (h / 8) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy; if (xx >= 0 && xx < 8 && yy >= 0 && yy < 8 && !sh[yy * 8 + xx]) cand.add(yy * 8 + xx); } } if (cand.size) { let arr = [...cand]; if (lv >= 2 && hits.length >= 2) { const line = arr.filter((c) => hits.some((h) => (Math.abs(c - h) === 1 && ((c / 8) | 0) === ((h / 8) | 0)) || Math.abs(c - h) === 8)); const hx = hits.every((h) => ((h / 8) | 0) === ((hits[0] / 8) | 0)); const al = arr.filter((c) => (hx ? ((c / 8) | 0) === ((hits[0] / 8) | 0) : c % 8 === hits[0] % 8)); if (al.length) arr = al; else if (line.length) arr = line; } return arr[ri(st, arr.length)]; } }
+  if (lv >= 3) { const rem = SZ.filter((_, k) => !sunk(g, sh.map((v) => !!v), k + 1)); const dens = Array(64).fill(0); for (const L of rem) for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) for (const h of [true, false]) { if (h ? x + L > 8 : y + L > 8) continue; let ok = true; const cs = []; for (let k = 0; k < L; k++) { const c = (y + (h ? 0 : k)) * 8 + x + (h ? k : 0); if (sh[c] === 1) { ok = false; break; } cs.push(c); } if (ok) cs.forEach((c) => { if (!sh[c]) dens[c]++; }); } let bv = -1, bl = []; for (const i of open) { if (dens[i] > bv) { bv = dens[i]; bl = [i]; } else if (dens[i] === bv) bl.push(i); } return bl[ri(st, bl.length)]; }
+  if (lv >= 2) { const par = open.filter((i) => ((i % 8) + ((i / 8) | 0)) % 2 === 0); if (par.length) return par[ri(st, par.length)]; }
+  return open[ri(st, open.length)]; }
+const naval = engine({
+  name: 'Batalha Naval', icon: '🚢', family: 'Tabuleiro', blurb: 'Afunde a frota inimiga antes que ela afunde a sua.', rules: 'Cada lado tem 4 navios (tamanhos 4, 3, 3 e 2) escondidos numa grade 8×8. Clique numa casa do mar inimigo para atirar (💥 acerto, 🌊 água). Depois a IA atira na sua frota. Quem afundar todos os navios do rival primeiro vence. A IA aprende a caçar: após um acerto, ela ataca em volta.',
+  start(bet, seed, diff) { const st = base('naval', bet, seed, diff); st.pGrid = place(st); st.aGrid = place(st); st.pShots = Array(64).fill(0); st.aShots = Array(64).fill(0); say(st, 'Frotas posicionadas. Atire!'); return st; },
+  legal: (st) => { const o = []; for (let i = 0; i < 64; i++) if (!st.pShots[i]) o.push({ m: i }); return o; },
+  apply(st, a) { const i = a.m; const hit = st.aGrid[i] > 0; st.pShots[i] = hit ? 2 : 1; say(st, hit ? (sunk(st.aGrid, st.pShots.map((v) => !!v), st.aGrid[i]) ? '💥 Você AFUNDOU um navio!' : '💥 Você acertou!') : '🌊 Você errou.'); if (allSunk(st.aGrid, st.pShots)) return finish(st, 'win', 'Você afundou toda a frota inimiga.');
+    const j = aiShoot(st), h2 = st.pGrid[j] > 0; st.aShots[j] = h2 ? 2 : 1; say(st, h2 ? (sunk(st.pGrid, st.aShots.map((v) => !!v), st.pGrid[j]) ? '💥 A IA afundou um navio seu!' : '💥 A IA acertou um navio seu.') : '🌊 A IA errou.'); if (allSunk(st.pGrid, st.aShots)) finish(st, 'lose', 'A IA afundou toda a sua frota.'); },
+  view(st) { const done = st.status === 'done'; const enemy = st.pShots.map((v, i) => ({ id: i, t: v === 2 ? '💥' : v === 1 ? '🌊' : (done && st.aGrid[i] ? '▪' : ''), cls: 'sea' + (v === 2 ? ' hit' : '') + (!v && !done ? ' go' : ''), act: !v && !done ? { m: i } : null })); const mine = st.pGrid.map((v, i) => ({ id: i, t: st.aShots[i] === 2 ? '💥' : st.aShots[i] === 1 ? '🌊' : v ? '🚢' : '', cls: 'sea mine' + (st.aShots[i] === 2 ? ' hit' : '') })); const left = (g, sh) => SZ.filter((_, k) => !sunk(g, sh.map((v) => !!v), k + 1)).length; return { zones: [Z.text('Frotas', [`Navios inimigos restantes: ${left(st.aGrid, st.pShots)} — seus navios: ${left(st.pGrid, st.aShots)}`]), Z.grid('Mar inimigo (clique para atirar)', 8, enemy, { small: true }), Z.grid('Sua frota', 8, mine, { small: true })] }; },
+});
+module.exports = { velha, conecta4, gomoku, reversi, damas, nim, mancala, pontinhos: dots, naval };

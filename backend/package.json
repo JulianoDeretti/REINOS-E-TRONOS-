@@ -1,0 +1,34 @@
+{
+  "name": "kings-or-thrones-backend",
+  "version": "1.0.0",
+  "description": "Kings or Thrones - API do simulador de reinos (Etapa 1: Fundacao do Reino)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test:e2e": "node --test --test-concurrency=1 --test-timeout=2400000 tests/e2e/*.e2e.test.js",
+    "simulate": "node tools/simulate.js",
+    "balance": "node tools/balance.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "12.9.0",
+    "compression": "^1.8.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^153.0.0",
+    "axe-core": "^4.14.0",
+    "eslint-scope": "^8.4.0",
+    "espree": "^10.4.0",
+    "puppeteer-core": "^25.13.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

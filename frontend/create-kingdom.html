@@ -8,6 +8,12 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/create-kingdom.css">
 <link rel="stylesheet" href="css/medieval.css">
+<link rel="stylesheet" href="css/fun.css">
+  <link rel="stylesheet" href="css/arcano.css" />
+  <link rel="stylesheet" href="css/layout-largo.css">
+  <link rel="stylesheet" href="css/mapa-vida.css">
+  <link rel="stylesheet" href="css/recepcao.css">
+  <link rel="stylesheet" href="css/fase-d.css">
 </head>
 <body data-scene="castle">
 
@@ -85,40 +91,51 @@
     <div class="banner-editor">
       <div class="banner-preview-wrap">
         <div class="banner-pole"></div>
-        <div class="banner-cloth" id="bannerCloth">
-          <span class="banner-symbol" id="bannerSymbolPreview">👑</span>
-        </div>
+        <div class="banner-cloth banner-svg" id="bannerCloth" role="img" aria-label="Prévia da bandeira"></div>
       </div>
 
       <div class="banner-controls">
         <div class="field">
-          <label>Símbolo</label>
+          <label>Símbolo <span class="hint-inline" id="symCount"></span></label>
+          <div class="chip-row" id="symCats" role="group" aria-label="Categorias de símbolos"></div>
+          <input type="search" id="symSearch" placeholder="Buscar símbolo (ex.: dragão, sol, mar)" aria-label="Buscar símbolo" autocomplete="off">
           <div class="symbol-grid" id="symbolGrid"></div>
         </div>
-
         <div class="field">
-          <label>Padrão da bandeira</label>
-          <div class="pattern-grid" id="patternGrid">
-            <button type="button" class="pattern-opt active" data-pattern="solid">Sólido</button>
-            <button type="button" class="pattern-opt" data-pattern="stripes">Listras</button>
-            <button type="button" class="pattern-opt" data-pattern="cross">Cruz</button>
-            <button type="button" class="pattern-opt" data-pattern="diagonal">Diagonal</button>
-            <button type="button" class="pattern-opt" data-pattern="chevron">Chevron</button>
-          </div>
+          <label>Segundo símbolo <span class="hint-inline">(pequeno, no canto)</span> <button type="button" class="btn btn-ghost btn-sm" id="sym2Clear">Remover</button></label>
+          <div class="symbol-grid symbol-grid-mini" id="symbol2Grid"></div>
         </div>
       </div>
     </div>
 
     <div class="field">
+      <label>Padrão da bandeira</label>
+      <div class="pattern-grid thumbs" id="patternGrid"></div>
+      <label for="patternColor" class="second-color-label">Cor do padrão <input type="color" id="patternColor" value="#f7eccf"> <label class="inline-check"><input type="checkbox" id="patternColorAuto" checked> automática</label></label>
+    </div>
+
+    <div class="field">
       <label>Divisão da bandeira <span class="hint-inline">(usa uma segunda cor)</span></label>
-      <div class="pattern-grid" id="divisionGrid">
-        <button type="button" class="pattern-opt active" data-division="inteira">Inteira</button>
-        <button type="button" class="pattern-opt" data-division="metade">Metade</button>
-        <button type="button" class="pattern-opt" data-division="faixa">Faixa</button>
-        <button type="button" class="pattern-opt" data-division="diagonal">Diagonal</button>
-        <button type="button" class="pattern-opt" data-division="quartelado">Quartelado</button>
-      </div>
+      <div class="pattern-grid thumbs" id="divisionGrid"></div>
       <label for="bannerColor2" class="second-color-label">Segunda cor <input type="color" id="bannerColor2" value="#f2e3b3"></label>
+    </div>
+
+    <div class="field">
+      <label>Borda</label>
+      <div class="pattern-grid thumbs" id="borderGrid"></div>
+      <label for="borderColor" class="second-color-label">Cor da borda <input type="color" id="borderColor" value="#d4af37"> <label class="inline-check"><input type="checkbox" id="borderColorAuto" checked> automática</label></label>
+    </div>
+
+    <div class="field">
+      <label>Base atrás do símbolo</label>
+      <div class="pattern-grid" id="baseGrid"></div>
+      <label>Tamanho do símbolo</label>
+      <div class="pattern-grid" id="sizeGrid"></div>
+    </div>
+
+    <div class="field">
+      <label>Formato do pano</label>
+      <div class="pattern-grid thumbs" id="shapeGrid"></div>
     </div>
 
     <div class="field">
@@ -207,7 +224,16 @@
 
 <script src="js/api.js"></script>
 <script src="js/mapview.js"></script>
+<script src="js/bandeira.js"></script>
 <script src="js/create-kingdom.js"></script>
+<script src="js/fun.js"></script>
+<script src="js/wizard-fun.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/mapa-vida.js"></script>
+<script src="js/recepcao.js"></script>
+<script src="js/musica.js"></script>
+<script src="js/media.js"></script>
+<script src="js/musica-geral.js"></script>
+<script src="js/aparencia.js"></script>
 </body>
 </html>

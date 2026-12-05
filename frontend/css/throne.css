@@ -1,0 +1,33 @@
+/* Etapa 129 — Sala do Trono (painel Hoje) */
+.tr-panel{margin-top:22px}
+.tr-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tr-tabs button{font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid rgba(120,85,30,.45);background:rgba(255,246,222,.65);color:#3b2a10;cursor:pointer}
+.tr-tabs button.on{background:#7a5418;color:#fff3d0;border-color:#4d3510}
+.tr-tabs button:focus-visible,.tr-choice:focus-visible{outline:2px solid #1b5fd1;outline-offset:2px}
+.tr-badge{color:#2c7a2c;font-size:11px}.tr-badge.tr-red{color:#b3261e}
+.tr-body h4{margin:12px 0 4px}
+.tr-quiet{opacity:.85;font-style:italic}.tr-alert{background:#fde7e4;border:1px solid #b3261e;border-radius:8px;padding:8px 12px;color:#5a1410}
+.tr-card{border:1px solid rgba(120,85,30,.35);border-left:4px solid #b8862d;background:rgba(255,250,235,.7);border-radius:8px;padding:10px 14px;margin:10px 0}
+.tr-card.off{opacity:.65;border-left-color:#999}
+.tr-person{display:flex;gap:10px;align-items:center}.tr-ico{font-size:30px}
+.tr-choices{display:grid;gap:8px;margin-top:8px}
+.tr-choice{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font:inherit;padding:9px 12px;border-radius:8px;border:1px solid rgba(120,85,30,.5);background:#fff6dc;color:#2a1d0a;cursor:pointer}
+.tr-choice small{opacity:.8}.tr-choice.trait{border-color:#2c7a2c;background:#eef9e8}
+.tr-choice:hover{background:#ffeebf}
+.tr-decrees{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.tr-cost{font-size:13px}
+.tr-list{margin:6px 0 6px 18px;padding:0}
+.tr-buy{margin:8px 0}
+.tr-chron header{display:flex;gap:14px;align-items:center}
+.tr-brasao{width:78px;height:94px;flex:none}
+.tr-chron h3{margin:0}.tr-title{margin:2px 0;font-style:italic;font-size:20px}
+.tr-stats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0}
+.tr-map{width:100%;max-width:380px;image-rendering:pixelated;border:2px solid #6b4a14;border-radius:4px;margin:8px 0}
+.tr-actions{margin-top:8px}
+@media (max-width:560px){.tr-chron header{flex-direction:column;align-items:flex-start}}
+
+/* Cidade 2D como hub: faixa "vida da cidade" */
+.c2d-vida{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.c2d-chip{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid rgba(120,85,30,.5);background:#fff6dc;color:#2a1d0a;cursor:pointer}
+.c2d-chip.alerta{background:#fde7e4;border-color:#b3261e;color:#5a1410}
+.c2d-chip:focus-visible{outline:2px solid #1b5fd1;outline-offset:2px}

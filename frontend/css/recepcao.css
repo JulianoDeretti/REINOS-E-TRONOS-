@@ -1,0 +1,135 @@
+/* Etapa 139 (Fase B): recepção viva — dragão, janelas, segredos */
+body[data-scene] .screen { pointer-events: none; } body[data-scene] .screen > * { pointer-events: auto; }
+.scene .rc-win, .scene .rc-flag, .scene .rc-dragao, .scene .rc-tocha, .scene .rc-lua, .scene .rc-porta { pointer-events: auto; }
+.scene .rc-win { cursor: pointer; transition: filter .2s; } .scene .rc-win:hover { filter: drop-shadow(0 0 6px #ffd76a) brightness(1.3); }
+.scene .rc-flag, .scene .rc-tocha, .scene .rc-lua, .scene .rc-dragao { cursor: pointer; }
+.scene .rc-porta { cursor: default; }
+.rc-tremula { animation: rcTremula .6s ease 2; transform-box: fill-box; transform-origin: left center; } @keyframes rcTremula { 50% { transform: skewY(8deg) scaleX(.9); } }
+.scene .rc-tocha.apagada::before { opacity: 0; } .scene .rc-tocha.apagada { filter: brightness(.6); }
+body.rc-escuro .scene::after { content: '👀        👀'; position: fixed; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18vh; font-size: 28px; background: rgba(0,0,0,.55); animation: rcPisca 3s ease infinite; letter-spacing: 6px; }
+@keyframes rcPisca { 0%, 90%, 100% { opacity: 1; } 95% { opacity: .2; } }
+/* dragão */
+.rc-dragao .rc-corpo { transform-box: fill-box; transform-origin: center bottom; animation: rcRespira 4s ease-in-out infinite; }
+@keyframes rcRespira { 50% { transform: scaleY(1.08) scaleX(1.02); } }
+.rc-dragao .rc-cauda, .rc-dragao .rc-cauda-ponta { transform-box: fill-box; transform-origin: left center; animation: rcCauda 6s ease-in-out infinite; }
+@keyframes rcCauda { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-7deg); } }
+.rc-dragao .rc-fumaca circle { opacity: 0; animation: rcFumaca 4s ease-out infinite; } .rc-dragao .rc-fumaca circle:nth-child(2) { animation-delay: .25s; } .rc-dragao .rc-fumaca circle:nth-child(3) { animation-delay: .5s; }
+@keyframes rcFumaca { 0%, 40% { opacity: 0; transform: translate(0, 0); } 55% { opacity: .55; } 100% { opacity: 0; transform: translate(-8px, -14px); } }
+.rc-dragao .rc-zzz { animation: rcZzz 3s ease-in-out infinite; } .rc-dragao .rc-zzz.z2 { animation-delay: 1.4s; }
+@keyframes rcZzz { 0% { opacity: 0; transform: translate(0, 4px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(10px, -16px); } }
+.rc-dragao .rc-fogo { opacity: 0; transform-box: fill-box; transform-origin: right center; }
+.rc-dragao.rc-acordado .rc-olho { ry: 2.6; fill: #ffc23d; } .rc-dragao.rc-acordado .rc-zzz { display: none; }
+.rc-dragao.rc-cospe .rc-fogo { animation: rcFogo 1.3s ease-out; } @keyframes rcFogo { 0% { opacity: 0; transform: scaleX(.2); } 20% { opacity: 1; transform: scaleX(1); } 70% { opacity: .9; } 100% { opacity: 0; transform: scaleX(1.2); } }
+.rc-dragao.rc-mexe .rc-cabeca { transform-box: fill-box; transform-origin: right center; animation: rcMexe .5s ease; } @keyframes rcMexe { 40% { transform: rotate(-6deg) translateY(-2px); } }
+/* janelas */
+.rcj { position: fixed; z-index: 85; background: linear-gradient(180deg, #2a2014, #1a130b); color: #f6ead0; border: 2px solid #c9a227; border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.7), 0 0 30px rgba(255,200,90,.25); padding: 10px 12px; font-size: 14px; animation: rcjIn .3s ease; }
+@keyframes rcjIn { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+.rcj-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; } .rcj-top b { color: #ffd76a; } .rcj-x { background: none; border: 0; color: #f6ead0; font-size: 16px; cursor: pointer; }
+.rcj-cena { position: relative; min-height: 96px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; border-radius: 10px; padding: 10px; background: radial-gradient(ellipse at 50% 60%, #ffd76a33, #00000055 70%), repeating-linear-gradient(90deg, #3b2a15 0 6px, #35260f 6px 12px); border: 6px solid #4a3416; }
+.rcj-big { font-size: 44px; } .rcj-alvo { font-size: 40px; background: none; border: 0; cursor: pointer; transition: transform .15s; } .rcj-alvo:hover { transform: scale(1.12); }
+.rcj-perg { flex-basis: 100%; text-align: center; font-style: italic; font-size: 13.5px; }
+.rcj-dica { margin: 8px 0 0; color: #e8d7ae; font-size: 13px; } .rcj-msg { min-height: 1em; margin: 6px 0 0; color: #b6f0a8; }
+.rcj-runa { position: absolute; right: 18px; top: 10px; font-size: 34px; color: #7fe3ff; opacity: 0; text-shadow: 0 0 12px #7fe3ff; transition: opacity 1s; } .rcj-runa.on { opacity: 1; }
+.rcj-treme { animation: rcjTreme .4s; } @keyframes rcjTreme { 25% { transform: rotate(-12deg); } 75% { transform: rotate(10deg); } }
+.rcj-form { display: flex; gap: 6px; margin-top: 8px; } .rcj-form input { flex: 1; padding: 5px 8px; border-radius: 6px; border: 1px solid #c9a227; background: #fff8e6; color: #2a1a06; } .rcj-form button, .rcj-notas button { background: #5a3f17; color: #fff3d0; border: 1px solid #c9a227; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.rcj-notas { display: flex; gap: 5px; flex-basis: 100%; justify-content: center; }
+.rcj-vaso.cai { animation: rcjCai .8s forwards; } @keyframes rcjCai { to { transform: translateY(40px) rotate(90deg); opacity: .3; } }
+.rcj-pisca { animation: rcjPisca 3s infinite; } @keyframes rcjPisca { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.rcj-escreve { animation: rcjEscreve 1.2s infinite; } @keyframes rcjEscreve { 50% { transform: translateX(8px) rotate(6deg); } }
+.rcj-sombra { animation: rcjSombra 3s ease-in-out infinite; } @keyframes rcjSombra { 0% { transform: translateX(-60px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translateX(60px); opacity: 0; } }
+.rcj-cai { animation: rcjLivro 1s ease forwards; } @keyframes rcjLivro { from { transform: translateY(-40px) rotate(-30deg); } to { transform: none; } }
+.rcj-gira { animation: rcjGira 2.5s linear infinite; } @keyframes rcjGira { to { transform: rotate(360deg); } }
+.rcj-brilho { position: absolute; right: 30%; top: 16px; animation: rcPisca 1.6s infinite; } .rcj-zz { font-size: 26px; animation: rcZzzH 2s infinite; } @keyframes rcZzzH { 50% { transform: translate(6px, -8px); opacity: .4; } }
+.rcj-x + * {} .rcj-x:hover { color: #ffd76a; } .rcj-cena .rcj-x { font-size: 34px; }
+/* estrela cadente, toast, confete, lua */
+.rc-estrela { position: fixed; left: -40px; z-index: 5; font-size: 26px; background: none; border: 0; cursor: pointer; animation: rcEstrela 4s linear forwards; } @keyframes rcEstrela { to { transform: translate(110vw, 22vh) rotate(20deg); } }
+.rc-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(30px); opacity: 0; z-index: 95; max-width: min(560px, 92vw); background: #1f1710; color: #f6ead0; border: 1px solid #c9a227; border-radius: 12px; padding: 10px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.6); transition: all .3s; pointer-events: none; font-size: 14px; } .rc-toast.on { opacity: 1; transform: translateX(-50%); }
+.rc-conf { position: fixed; top: -10px; width: 8px; height: 12px; z-index: 96; animation: rcConf 2s ease-in forwards; } @keyframes rcConf { to { transform: translate(calc((var(--d, 1) * 1px) * 40), 105vh) rotate(720deg); } }
+.rc-luazoom { position: fixed; inset: 0; z-index: 90; background: rgba(4,6,16,.85); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #f6ead0; text-align: center; padding: 16px; animation: rcjIn .5s; }
+.rc-luagrande { width: min(60vh, 80vw); height: min(60vh, 80vw); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffbe6, #f1e3b0 60%, #cdbb86); box-shadow: 0 0 120px 40px rgba(255,244,190,.35); animation: rcLua 1.2s ease; } .rc-luagrande svg { width: 100%; height: 100%; } @keyframes rcLua { from { transform: scale(.15); } }
+.rc-vulto { animation: rcVulto 6s ease-in-out infinite; } @keyframes rcVulto { 50% { transform: translateX(6px); } }
+.rc-luazoom button { background: #5a3f17; color: #fff3d0; border: 1px solid #c9a227; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+/* provações do guardião */
+.gd-ov { position: fixed; inset: 0; z-index: 99; background: radial-gradient(ellipse at 50% 30%, rgba(30,24,60,.92), rgba(2,2,8,.96)); display: flex; align-items: center; justify-content: center; padding: 14px; animation: rcjIn .5s; }
+.gd-box { position: relative; width: min(640px, 100%); background: linear-gradient(180deg, #3a3a44, #24242c); color: #ecebe6; border: 3px solid #8b8a95; border-radius: 16px; padding: 18px 20px; box-shadow: 0 0 60px rgba(120,140,255,.25), inset 0 0 40px rgba(0,0,0,.5); text-align: center; }
+.gd-box h2 { margin: 4px 0 10px; font-family: var(--font-display, serif); color: #d8dbff; letter-spacing: .06em; } .gd-face { font-size: 64px; animation: rcRespira 4s ease-in-out infinite; }
+.gd-x { position: absolute; right: 10px; top: 8px; background: none; border: 0; color: #ecebe6; font-size: 18px; cursor: pointer; }
+.gd-btn { background: linear-gradient(180deg, #6a6fd0, #3c3f8a); color: #fff; border: 1px solid #b9bdff; border-radius: 10px; padding: 9px 18px; font-size: 15px; cursor: pointer; margin-top: 8px; }
+.gd-prog { display: flex; justify-content: space-between; font-size: 13px; color: #c8c9d8; margin-bottom: 8px; } .gd-st { color: #ffd76a; letter-spacing: 2px; }
+.gd-q { font-size: 18px; line-height: 1.4; margin: 6px 0 12px; } .gd-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gd-op { background: #2f2f3a; color: #f1f0ea; border: 1px solid #6c6b78; border-radius: 10px; padding: 10px; font-size: 15px; cursor: pointer; text-align: left; transition: background .15s; } .gd-op:hover:not(:disabled) { background: #40405a; }
+.gd-op.ok { background: #1f6a3a; border-color: #6fe39a; } .gd-op.erro { background: #7a1f26; border-color: #ff8b95; } .gd-op.sel { outline: 2px solid #ffd76a; }
+.gd-login { display: flex; flex-direction: column; gap: 8px; text-align: left; max-width: 340px; margin: 0 auto; } .gd-login label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; } .gd-login input { padding: 8px 10px; border-radius: 8px; border: 1px solid #8b8a95; background: #15151b; color: #fff; font-size: 15px; }
+.gd-erro { color: #ff9ea6; min-height: 1em; }
+@media (max-width: 560px) { .gd-ops { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .rc-dragao *, .rcj *, .gd-face, .rc-luagrande, .rc-vulto { animation: none !important; } }
+html.a11y-rm .rc-dragao *, html.a11y-rm .rcj * { animation: none !important; }
+/* o castelo encosta no chão da tela para a porta e o dragão aparecerem inteiros */
+body[data-scene] .scene .castle { bottom: 0; }
+
+/* ============ Fase 1 (Etapa 144): quartos com aproximação, objetos e dragão voador ============ */
+.rc-dragao .rc-asa { transform-box: fill-box; transform-origin: 70px 20px; opacity: 0; }
+.rc-dragao.rc-bravo .rc-corpo, .rc-dragao.rc-bravo .rc-cabeca { filter: hue-rotate(-40deg) saturate(1.6) brightness(1.1); }
+.rc-dragao.rc-bravo { animation: rcTremeDrag .18s linear infinite; } @keyframes rcTremeDrag { 25% { transform: translate(440px, 318px) scale(1.3) rotate(-1.5deg); } 75% { transform: translate(440px, 318px) scale(1.3) rotate(1.5deg); } }
+.rc-dragao.rc-voando { animation: rcVoar 7s cubic-bezier(.4,0,.6,1) forwards; }
+.rc-dragao.rc-voando .rc-asa { opacity: 1; animation: rcBater .32s ease-in-out infinite; }
+.rc-dragao.rc-voando .rc-zzz, .rc-dragao.rc-voando .rc-fumaca { display: none; }
+@keyframes rcBater { 50% { transform: rotate(-42deg) translateY(-6px); } }
+@keyframes rcVoar { 0% { transform: translate(440px,318px) scale(1.3) rotate(0); } 18% { transform: translate(380px,160px) scale(1.15) rotate(-14deg); } 45% { transform: translate(-40px,60px) scale(.85) rotate(-10deg); } 70% { transform: translate(760px,-40px) scale(.6) rotate(8deg); } 100% { transform: translate(1400px,-180px) scale(.3) rotate(16deg); opacity: 0; } }
+.rc-botao-voa { position: fixed; z-index: 70; pointer-events: none; animation: rcBotaoVoa 7s cubic-bezier(.4,0,.6,1) forwards; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+@keyframes rcBotaoVoa { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 15% { transform: translate(-40vw,-10vh) rotate(-20deg); } 45% { transform: translate(-30vw,-20vh) rotate(30deg); } 70% { transform: translate(40vw,-30vh) rotate(-40deg); opacity: 1; } 100% { transform: translate(90vw,-40vh) rotate(90deg); opacity: 0; } }
+.rc-botao-sumiu { visibility: hidden; }
+
+/* --- o quarto --- */
+.rcq { position: fixed; inset: 0; z-index: 88; display: flex; align-items: center; justify-content: center; }
+.rcq-bd { position: absolute; inset: 0; background: rgba(4,6,14,.72); animation: rcqFade .4s ease; }
+.rcq-sai .rcq-bd { opacity: 0; transition: opacity .3s; }
+.rcq-caixa { position: relative; width: min(620px, 94vw); z-index: 1; animation: rcqEntra .55s cubic-bezier(.2,.9,.3,1.1); }
+.rcq-sai .rcq-caixa { animation: rcqEntra .3s ease reverse; }
+@keyframes rcqEntra { from { transform: scale(.1); opacity: .2; } to { transform: scale(1); opacity: 1; } }
+@keyframes rcqFade { from { opacity: 0; } }
+.rcq-moldura { position: relative; aspect-ratio: 320 / 230; border: 12px solid #3a2a16; border-radius: 10px; background: #000; box-shadow: 0 20px 60px rgba(0,0,0,.7), inset 0 0 40px rgba(0,0,0,.6); overflow: hidden; }
+.rcq-moldura::before { content: ''; position: absolute; inset: 0; border: 3px solid rgba(255,220,140,.25); border-radius: 4px; pointer-events: none; z-index: 3; }
+.rcq-room { display: block; width: 100%; height: 100%; }
+.rcq-vidro { position: absolute; inset: 0; pointer-events: none; z-index: 2; background: linear-gradient(135deg, rgba(255,255,255,.18) 0 12%, transparent 28% 72%, rgba(255,255,255,.08) 88% 100%); animation: rcqVidro 1.2s ease forwards; }
+@keyframes rcqVidro { to { opacity: .25; } }
+.rcq-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; color: #f6e9cd; font-family: var(--font-display, serif); }
+.rcq-bar b { font-size: 18px; letter-spacing: .03em; }
+.rcq-x { background: rgba(0,0,0,.4); border: 1px solid rgba(201,162,39,.6); color: #f6e9cd; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 15px; }
+.rcq-dica { margin-top: 6px; color: #e8d7ae; font-size: 14px; background: rgba(0,0,0,.35); border-left: 3px solid #c9a227; padding: 7px 10px; border-radius: 6px; min-height: 1.2em; }
+.rcq-flash { animation: rcqFlash 1.2s ease; } @keyframes rcqFlash { 0%, 100% { background: rgba(0,0,0,.35); } 30% { background: rgba(120,90,20,.6); } }
+
+/* objetos clicáveis dentro do quarto */
+.rcq-obj, .rcq-mover { cursor: pointer; }
+.rcq-room .rcq-obj:hover, .rcq-room .rcq-mover:hover { filter: drop-shadow(0 0 5px #ffe27f) brightness(1.12); }
+.rcq-bate { animation: rcqBate .35s ease; } @keyframes rcqBate { 30% { transform: scale(1.14) rotate(-5deg); } 60% { transform: scale(.96) rotate(4deg); } }
+.rcq-esconde { opacity: 0; pointer-events: none; }
+.rcq-aparece { animation: rcqAparece .5s ease; }
+@keyframes rcqAparece { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+.rcq-pego { animation: rcqPego .5s ease forwards; } @keyframes rcqPego { to { opacity: 0; transform: scale(1.8) translateY(-14px); } }
+.rcq-brilho { transform-box: fill-box; transform-origin: center; animation: rcqBrilho 1.6s ease-in-out infinite; } @keyframes rcqBrilho { 50% { opacity: .3; transform: scale(1.3) rotate(45deg); } }
+.rcq-explode { animation: rcqExplode .5s ease forwards; } @keyframes rcqExplode { to { opacity: 0; transform: scale(3); } }
+.rcq-chama { transform-box: fill-box; transform-origin: bottom; animation: rcqChama .5s ease-in-out infinite alternate; } @keyframes rcqChama { to { transform: scaleY(1.18) scaleX(.92); } }
+.rcq-vela.rcq-apagada .rcq-chama { opacity: 0; }
+.rcq-fogo2, .rcq-borbulha, .rcq-olho2 { transform-box: fill-box; transform-origin: center; }
+.rcq-fogo2 { animation: rcqChama .4s ease-in-out infinite alternate; } .rcq-borbulha { animation: rcqBolha 1.2s ease-in-out infinite; } @keyframes rcqBolha { 50% { transform: translateY(-4px); opacity: .5; } }
+.rcq-rabo { transform-box: fill-box; transform-origin: right; animation: rcqRabo 2.5s ease-in-out infinite; } @keyframes rcqRabo { 50% { transform: rotate(-18deg); } }
+.rcq-areia { animation: rcqAreia 2s linear infinite; } @keyframes rcqAreia { 50% { transform: translateY(-3px); opacity: .6; } }
+.rcq-vaso.rcq-cai { animation: rcqVasoCai .8s ease forwards; } @keyframes rcqVasoCai { to { transform: translateY(28px) rotate(80deg); opacity: .4; } }
+
+/* coisas que se movem para revelar o que há atrás */
+.rcq-mover { transition: transform .45s cubic-bezier(.3,.7,.4,1), opacity .45s; transform-box: fill-box; }
+.rcq-mv-lift.rcq-aberto { transform: translateY(-22px) scaleY(.5); opacity: .55; }
+.rcq-mv-swing { transform-origin: top left; } .rcq-mv-swing.rcq-aberto { transform: rotate(-58deg); }
+.rcq-mv-slide.rcq-aberto { transform: translateX(-38px); }
+.rcq-mv-roll.rcq-aberto { transform: translateX(42px) rotate(120deg); }
+.rcq-mv-dash.rcq-aberto { transform: translateX(60px); opacity: 0; }
+
+/* banheiro: silhueta e cortina */
+.rcq-silhueta { transform-box: fill-box; transform-origin: center bottom; animation: rcqBanho 2.4s ease-in-out infinite; } @keyframes rcqBanho { 50% { transform: rotate(3deg) translateY(-2px); } }
+.rcq-banho { transition: transform .5s ease; }
+.rcq-banho.rcq-puxada { transform: translateX(-96px); }
+.rcq-banho.rcq-puxada .rcq-silhueta, .rcq-banho.rcq-puxada rect:first-child { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) { .rc-dragao.rc-voando, .rcq-caixa, .rcq-silhueta, .rcq-chama, .rcq-fogo2, .rcq-brilho, .rc-botao-voa, .rc-dragao.rc-bravo { animation-duration: .01s; } }
+html.a11y-rm .rcq-caixa { animation: none; }

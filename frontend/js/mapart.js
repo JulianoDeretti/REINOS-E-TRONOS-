@@ -39,6 +39,9 @@
   const css = [];
   css.push(`.mapview-grid{position:relative}.mapview-grid .territory-cell{position:relative;background-size:140% 140%;background-position:0 0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),inset 0 -5px 7px rgba(0,0,0,.14);border-radius:3px}.mapview-grid .territory-cell:nth-child(3n+1){background-position:0 0}.mapview-grid .territory-cell:nth-child(3n+2){background-position:100% 30%}.mapview-grid .territory-cell:nth-child(3n){background-position:40% 100%}`);
   for (const [k, [c1, c2, f]] of Object.entries(TILES)) css.push(`.mapview-grid .territory-cell.terrain-${k}{--tile:url("${uri(base(c1, c2, f))}");background-color:${c2};background-image:var(--tile)}`);
+  // Etapa 112: VARIAÇÕES dos azulejos (o mapa repetia o mesmo desenho de montanha, mata e planície em toda parte): v1 = desenho espelhado, v2 = deslocado e levemente reduzido. A variação é escolhida pela POSIÇÃO (determinística: o mapa não "treme" ao atualizar). Só mexe na aparência.
+  const VAR = [(f) => `<g transform='translate(32 0) scale(-1 1)'>${f}</g>`, (f) => `<g transform='translate(3 3) scale(.9)'>${f}</g>`];
+  for (const [k, [c1, c2, f]] of Object.entries(TILES)) VAR.forEach((v, i) => css.push(`.mapview-grid .territory-cell.terrain-${k}.tv${i + 1}{--tile:url("${uri(base(c1, c2, v(f)))}")}`));
   css.push(`.mapview-grid .territory-cell[data-own]{background-image:linear-gradient(var(--own-tint),var(--own-tint)),var(--tile)}.mapview-grid .territory-cell.fog{background-size:100% 100%}`);
   css.push(`.mapview-grid .territory-cell[data-art]{font-size:0}.mapview-grid .territory-cell[data-art="site"]{font-size:inherit;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}.mapview-grid .territory-cell[data-art="city"]::after,.mapview-grid .territory-cell[data-art="capital"]::after{content:'';position:absolute;inset:-12% -8% 0;background:var(--art) center bottom/100% 100% no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55));pointer-events:none}`);
   for (const l of [1, 2, 3, 4, 5]) css.push(`.mapview-grid .territory-cell[data-lvl="${l}"]{--art:url("${cityUri(CITY[l])}")}`);
@@ -50,8 +53,17 @@
   let timer = null;
   function decorate() {
     const S = K.state || {}; const cells = S.mapCells; if (!cells || !cells.length) return; let capCell = null;
-    for (const c of cells) { const t = c.t; if (!t || !c.cell) continue; const cell = c.cell; const fog = t.terrain === 'desconhecido'; let art = 'terrain'; if (!fog && t.city) { art = t.city.capital ? 'capital' : 'city'; if (cell.dataset.lvl !== String(Math.min(5, Math.max(1, t.city.level || 1)))) cell.dataset.lvl = String(Math.min(5, Math.max(1, t.city.level || 1))); if (t.city.capital) capCell = cell; } else if (!fog && t.site) art = 'site'; else if (fog) art = 'fog'; if (cell.dataset.art !== art) cell.dataset.art = art; }
-    pins(capCell);
+    for (const c of cells) { const t = c.t; if (!t || !c.cell) continue; const cell = c.cell; const fog = t.terrain === 'desconhecido'; const tv = (t.row * 7 + t.col * 13) % 3; if (cell.dataset.tv !== String(tv)) { cell.dataset.tv = String(tv); cell.classList.remove('tv1', 'tv2'); if (tv) cell.classList.add('tv' + tv); } /* Etapa 112: variação do azulejo por posição */ let art = 'terrain'; if (!fog && t.city) { art = t.city.capital ? 'capital' : 'city'; if (cell.dataset.lvl !== String(Math.min(5, Math.max(1, t.city.level || 1)))) cell.dataset.lvl = String(Math.min(5, Math.max(1, t.city.level || 1))); if (t.city.capital) capCell = cell; } else if (!fog && t.site) art = 'site'; else if (fog) art = 'fog'; if (cell.dataset.art !== art) cell.dataset.art = art; }
+    pins(capCell); flags(capCell);
+  }
+  // Etapa 107: uma bandeira por reino de IA (no centro do território visível dele) e a sua sobre a capital; acompanham o zoom (decorate roda de novo quando a grade muda)
+  function flags(capCell) {
+    const grid = document.querySelector('.dash-panel[data-panel="mapa"] .mapview-grid'); const KB = window.KOTBanner; if (!grid || !KB) return; grid.querySelectorAll('.map-flag').forEach((e) => e.remove());
+    const S = K.state || {}; const cells = S.mapCells || []; const por = {};
+    for (const c of cells) { const t = c.t; if (!t || !c.cell || !t.isAi || !t.aiId || t.terrain === 'desconhecido') continue; const g = (por[t.aiId] = por[t.aiId] || { n: 0, r: 0, c: 0, nome: t.kingdomName, cor: t.kingdomColor, sym: t.aiSymbol, cells: [] }); g.n++; g.r += t.row; g.c += t.col; g.cells.push(c); }
+    const put = (cell, opts, nome, id, extra) => { const w = Math.max(10, cell.offsetWidth * 0.62), h = w * 1.3; const d = document.createElement('div'); d.className = 'map-flag'; Object.assign(d.dataset, extra); d.style.cssText = `left:${cell.offsetLeft + cell.offsetWidth / 2}px;top:${cell.offsetTop + cell.offsetHeight * 0.55}px;width:${w}px;height:${h}px`; d.innerHTML = KB.svg(opts, { id: 'mf' + id, label: 'Bandeira de ' + nome }); grid.appendChild(d); };
+    for (const [id, g] of Object.entries(por)) { const mr = g.r / g.n, mc = g.c / g.n; const best = g.cells.reduce((a, b) => (Math.hypot(a.t.row - mr, a.t.col - mc) <= Math.hypot(b.t.row - mr, b.t.col - mc) ? a : b)); put(best.cell, KB.heraldryFor(Number(id), g.cor, g.sym), g.nome || 'reino', 'a' + id, { ai: id }); }
+    if (capCell && capCell.isConnected && S.kingdom && S.kingdom.banner) put(capCell, KB.fromApi(S.kingdom.banner, S.kingdom.color), S.kingdom.name, 'own', { ownFlag: '1' });
   }
   function pins(capCell) {
     const grid = document.querySelector('.dash-panel[data-panel="mapa"] .mapview-grid'); if (!grid) return; if (!grid._pinObs) { grid._pinObs = new MutationObserver(later); grid._pinObs.observe(grid, { attributes: true, attributeFilter: ['style'] }); } // zoom muda --cell na PRÓPRIA grade: reposiciona (só observa a grade, nunca os marcadores)

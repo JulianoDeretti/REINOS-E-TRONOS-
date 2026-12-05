@@ -15,6 +15,6 @@
       <div class="ox-btns">${opts.length ? opts.map((n) => `<button type="button" class="btn btn-ghost btn-sm" data-ox="${n}">+${n} vaga${n > 1 ? 's' : ''} · ${fmt(tip(st, n))} 💰</button>`).join(' ') : '<span class="hint">Você já tem o máximo de vagas extras.</span>'}</div></div></details>`;
     box.querySelectorAll('[data-ox]').forEach((b) => b.addEventListener('click', async () => { try { const r = await API().rentBuildSlots(Number(b.dataset.ox)); if (K.showToast) K.showToast(r.message); if (K.refreshAll) await K.refreshAll(true); await render(); } catch (err) { if (K.showToast) K.showToast(`⚠️ ${err.message}`); } }));
   }
-  document.addEventListener('kot:panel', (e) => { if (e.detail === 'construcoes') setTimeout(render, 150); }); document.addEventListener('kot:refreshed', () => { const a = document.querySelector('.dash-panel.active'); if (a && a.dataset.panel === 'construcoes') render(); });
+  K.onRender('construcoes', render); /* Etapa 129: gancho de ciclo de vida no lugar de setTimeout */
   K.obrasExtra = { render };
 })();

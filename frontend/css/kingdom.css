@@ -389,7 +389,7 @@
 .bc-desc { font-size: 13px; color: var(--ink-soft); line-height: 1.4; min-height: 34px; }
 .bc-stats { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12.5px; }
 .bc-stat { background: rgba(90,58,34,.08); border-radius: 10px; padding: 2px 8px; }
-.bc-stat.prod { color: var(--forest); }
+.bc-stat.prod { color: #3a683a; } /* Etapa 111: o verde da floresta (#4c7a4c) dava 4,32:1 sobre o pergaminho; este dá ~5:1 (WCAG AA = 4,5:1) */
 .bc-stat.cons { color: var(--crimson); }
 .bc-cost { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12.5px; color: var(--wood-dark); }
 .bc-workers { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 2px; }
@@ -648,6 +648,8 @@
 .mc-trend.estavel { background: rgba(90,58,34,.1); color: var(--ink-soft); }
 .market-card .mc-stock { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 8px; }
 .market-card .mc-prices { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; }
+.market-card .mc-sat { font-size: 12px; color: var(--muted, #888); margin: -4px 0 10px; }
+.market-card .mc-sat.sat-on { color: #b36b00; font-weight: 600; }
 .market-card .mc-prices .buy { color: var(--crimson); }
 .market-card .mc-prices .sell { color: var(--forest); }
 .market-card .mc-actions { display: flex; gap: 6px; align-items: center; }
@@ -874,3 +876,16 @@
 .territory-cell.river { position: relative; }
 .territory-cell.river::before { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(135deg, transparent 38%, rgba(70,145,235,.85) 38%, rgba(70,145,235,.85) 62%, transparent 62%); }
+
+/* Etapa 104: bandeira em SVG no cabeçalho */
+.kh-cloth.kh-svg { box-shadow: none; border-radius: 0; display: block; } .kh-cloth.kh-svg svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
+
+/* Etapa 107: bandeiras dos reinos de IA nos cartões e no mapa */
+.ch-icon.ch-flag { display: inline-block; width: 30px; height: 39px; flex: 0 0 auto; font-size: 0; background: none; box-shadow: none; border: 0; } .ch-flag svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+.map-flag { position: absolute; z-index: 4; pointer-events: none; transform: translate(-50%, -88%); filter: drop-shadow(0 2px 2px rgba(0,0,0,.55)); } .map-flag svg { width: 100%; height: 100%; display: block; } .mapview-grid.tiny .map-flag { display: none; }
+.city-first { border: 1px solid var(--gold, #c9a227); border-radius: 10px; padding: 10px 14px; margin: 8px 0 12px; background: rgba(201,162,39,.08); }
+.city-first .cf-title { font-weight: 700; margin-bottom: 6px; }
+.city-first .cf-steps { margin: 0 0 6px 18px; padding: 0; line-height: 1.5; font-size: 13px; }
+.city-first .cf-steps li { margin-bottom: 4px; }
+.city-first .btn-sm { padding: 2px 8px; font-size: 12px; }
+.city-falta { color: #b36b00; margin: 4px 0; font-size: 12px; }

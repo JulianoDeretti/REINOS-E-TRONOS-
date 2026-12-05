@@ -1,0 +1,30 @@
+/* Etapa 131 — urgência: a tela reage ao perigo. Tudo some com "movimento reduzido" (só fica a cor, sem pulso nem tremor). */
+#urgVignette { position: fixed; inset: 0; pointer-events: none; z-index: 900; opacity: 0; transition: opacity .6s ease; }
+#urgVignette.urg-high { opacity: 1; background: radial-gradient(ellipse at center, transparent 55%, rgba(230,140,20,.34) 100%); }
+#urgVignette.urg-crit { opacity: 1; background: radial-gradient(ellipse at center, transparent 42%, rgba(210,20,32,.62) 100%); animation: urgPulse 1.3s ease-in-out infinite; }
+@keyframes urgPulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.urg-shake body, html.urg-shake body { animation: urgShake .6s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes urgShake { 10%, 90% { transform: translate3d(-2px,0,0); } 20%, 80% { transform: translate3d(4px,0,0); } 30%, 50%, 70% { transform: translate3d(-7px,0,0); } 40%, 60% { transform: translate3d(7px,0,0); } }
+#urgBox { position: fixed; bottom: 14px; left: 210px; width: min(360px, calc(100vw - 240px)); z-index: 950; display: flex; flex-direction: column; gap: 8px; }
+#urgBox[hidden] { display: none; }
+.urg-card { background: var(--panel, #1e1b18); color: var(--text, #f2e9d8); border-left: 5px solid #c9a227; border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 22px rgba(0,0,0,.45); animation: urgIn .35s ease; }
+.urg-card.lv-critico { border-left-color: #d6202f; background: linear-gradient(90deg, rgba(214,32,47,.22), var(--panel, #1e1b18) 60%); animation: urgIn .35s ease, urgGlow 1.6s ease-in-out infinite; }
+.urg-card.lv-alto { border-left-color: #e68c14; }
+@keyframes urgIn { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes urgGlow { 0%, 100% { box-shadow: 0 6px 22px rgba(0,0,0,.45); } 50% { box-shadow: 0 6px 26px rgba(214,32,47,.7); } }
+.urg-head { display: flex; align-items: flex-start; gap: 8px; }
+.urg-ico { font-size: 22px; line-height: 1; }
+.urg-tit { flex: 1; min-width: 0; } .urg-tit b { display: block; font-size: 14px; }
+.urg-meter { position: relative; height: 16px; margin-top: 5px; background: rgba(255,255,255,.12); border-radius: 7px; overflow: hidden; }
+.urg-meter i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #d6202f, #e68c14); }
+.urg-meter span { position: relative; font-size: 10px; padding-left: 6px; line-height: 16px; }
+.urg-why, .urg-x { background: transparent; border: 0; color: inherit; cursor: pointer; font-size: 12px; opacity: .85; text-decoration: underline; }
+.urg-x { text-decoration: none; font-size: 14px; }
+.urg-body { font-size: 13px; margin-top: 6px; } .urg-body ul { margin: 4px 0 0 18px; padding: 0; }
+.urg-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.urg-more { font-size: 12px; opacity: .8; text-align: right; }
+html.a11y-rm #urgVignette, html.a11y-rm .urg-card, html.a11y-rm .urg-shake body { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #urgVignette, .urg-card { animation: none !important; } }
+@media (max-width: 900px) { #urgBox { bottom: 8px; left: 8px; right: auto; width: min(300px, calc(100vw - 16px)); } }
+body.m-drawer #urgBox, body.m-drawer #urgVignette { display: none; } @media (max-width: 900px) { #urgBox { bottom: 64px; } }
+@media (max-width: 900px) { #urgBox .urg-card:nth-child(n+2) { display: none; } #urgBox .urg-meter, #urgBox .urg-acts { display: none; } #urgBox .urg-body:not([hidden]) .urg-acts { display: flex; } }

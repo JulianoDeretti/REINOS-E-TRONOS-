@@ -1,0 +1,57 @@
+/* Etapa 138: telas LARGAS. Antes o assistente de fundação e o cadastro eram uma coluna estreita (620 px) e muito comprida;
+   agora usam a largura da tela: campos lado a lado, bandeira fixa ao lado dos controles e listas em várias colunas. */
+html { background: #0b1026; }
+body { min-height: 100vh; }
+
+@media (min-width: 900px) {
+  .wizard-wrap { max-width: min(1440px, 96vw); padding-top: 24px; }
+  .wizard-panel, .wizard-panel-wide, .wizard-nav, .wizard-alert,
+  .wizard-panel-wide ~ .wizard-nav, #territoryGrid ~ .wizard-nav { max-width: none; }
+  .wizard-header { margin-bottom: 14px; }
+
+  /* passo genérico: duas colunas; títulos, ajuda e blocos grandes ocupam a linha toda */
+  .wizard-panel.active { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: start; }
+  .wizard-panel.active > * { grid-column: 1 / -1; }
+  .wizard-panel.active > .field { grid-column: auto; }
+  .wizard-panel.active > .panel-corner { grid-column: auto; }
+
+  /* identidade: 3 colunas de campos + atalhos rápidos em 4 colunas */
+  .wizard-panel.active:has(#kingdomName) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wizard-panel.active:has(#kingdomName) .id-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  /* bandeira: prévia + símbolos à esquerda (fixos ao rolar), opções à direita em 2 colunas */
+  .wizard-panel.active:has(.banner-editor) { grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); column-gap: 26px; }
+  .wizard-panel.active:has(.banner-editor) > .banner-editor { grid-column: 1; grid-row: 4 / span 12; position: sticky; top: 12px; align-self: start; }
+  .wizard-panel.active:has(.banner-editor) > .field { grid-column: auto; min-width: 0; }
+  .wizard-panel.active:has(.banner-editor) > .field:has(#paletteGrid) { grid-column: 2 / -1; }
+  .banner-editor { gap: 18px; }
+  .banner-editor .symbol-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); max-height: 330px; overflow-y: auto; padding: 4px; border-radius: 6px; background: rgba(0,0,0,.04); }
+  .palette-grid { grid-template-columns: repeat(auto-fill, minmax(18px, 1fr)); max-height: 150px; }
+
+  /* governo e povo: cartões em mais colunas */
+  .gov-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+
+  /* resumo final em colunas */
+  .summary-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important; }
+
+  /* cadastro e login: cartão largo, campos lado a lado */
+  .auth-panel { max-width: 880px; }
+  #registerForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
+  #registerForm > * { grid-column: 1 / -1; }
+  #registerForm > .field { grid-column: auto; }
+  #loginForm, .login-wide { max-width: none; }
+  body:has(#loginForm) .auth-panel { max-width: 620px; }
+}
+.rg-taken { color: #a3202e; font-size: 13.5px; font-weight: 600; margin-top: 4px; }
+/* a ficha viva do reino ficava em cima do botão Avançar: em tela larga ela sobe para o canto do cabeçalho */
+@media (min-width: 900px) { .wz-live { position: absolute; top: 14px; bottom: auto; right: 14px; } }
+/* governo: as 5 famílias lado a lado (2 colunas) com cartões compactos — o passo cabe quase numa tela */
+@media (min-width: 1100px) {
+  #govCategories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 26px; align-items: start; }
+  #govCategories .gov-category { margin-bottom: 12px; }
+  #govCategories .gov-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
+  #govCategories .gov-card { padding: 8px 8px 10px; }
+}
+.map-legend .sw-savana { background: #c9a94e; } .map-legend .sw-recife { background: #2fa3a0; } .map-legend .sw-desconhecido { background: #2a2a28; }
+/* jogo: as abas usam a tela larga (antes ficavam presas em 1000 px no meio, com faixas vazias dos lados) */
+@media (min-width: 1280px) { .dash-panel { max-width: min(1640px, 100%); } }

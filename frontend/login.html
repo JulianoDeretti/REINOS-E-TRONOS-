@@ -8,6 +8,10 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/auth.css">
 <link rel="stylesheet" href="css/medieval.css">
+  <link rel="stylesheet" href="css/arcano.css" />
+  <link rel="stylesheet" href="css/layout-largo.css">
+  <link rel="stylesheet" href="css/recepcao.css">
+  <link rel="stylesheet" href="css/fase-d.css">
 </head>
 <body data-scene="castle">
 <div class="screen">
@@ -31,6 +35,11 @@
         <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
       </div>
 
+      <div class="field" id="totpField" hidden>
+        <label for="totp">Código de verificação em duas etapas</label>
+        <input type="text" id="totp" name="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="24" placeholder="123456 (ou um código de recuperação)">
+      </div>
+
       <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
         <span id="submitLabel">Entrar no reino</span>
       </button>
@@ -44,5 +53,10 @@
 <script src="js/auth.js"></script>
 <script src="js/auth-ui.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/recepcao.js"></script>
+<script src="js/musica.js"></script>
+<script src="js/media.js"></script>
+<script src="js/musica-geral.js"></script>
+<script src="js/aparencia.js"></script>
 </body>
 </html>

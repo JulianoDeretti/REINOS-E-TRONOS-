@@ -1,0 +1,31 @@
+// routes/dynasty.js
+const express = require('express');
+const router = express.Router();
+const c = require('../controllers/dynastyController');
+const { requireAuth } = require('../middleware/auth');
+router.use(requireAuth);
+router.get('/', c.getDynasty);
+router.get('/families', c.getFamilies);
+router.get('/families/:id', c.getFamily);
+router.get('/genealogy/:familyId', c.getGenealogy);
+router.get('/members/:id', c.getMember);
+router.get('/succession', c.getSuccession);
+router.get('/history', c.getHistory);
+router.post('/heirs/designate', c.designateHeir);
+router.post('/education', c.educate);
+router.post('/marriages', c.marry);
+router.post('/titles', c.grantTitle);
+router.post('/families', c.foundFamily);
+router.post('/children/adopt', c.adopt);
+router.post('/wills', c.setWill);
+router.post('/banish', c.banish);
+router.post('/decisions/:id/resolve', c.resolveDecision);
+// Etapa 113
+router.get('/extra', c.getExtra);
+router.get('/wars', c.getWars);
+router.post('/wars/:id/action', c.warAct);
+router.post('/divorce', c.divorce);
+router.get('/estates', c.getEstates);
+router.post('/estates/:id/resolve', c.resolveEstate);
+router.get('/courts', c.getCourts);
+module.exports = router;

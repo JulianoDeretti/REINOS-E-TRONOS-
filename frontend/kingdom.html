@@ -15,6 +15,26 @@
   <link rel="stylesheet" href="css/cenarios.css" />
   <link rel="stylesheet" href="css/pilares.css" />
   <link rel="stylesheet" href="css/cidade-janela.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="css/arcano.css" />
+  <link rel="stylesheet" href="css/cassino.css" />
+  <link rel="stylesheet" href="css/arcade.css" />
+  <link rel="stylesheet" href="css/submundo.css" />
+  <link rel="stylesheet" href="css/gestao.css" />
+  <link rel="stylesheet" href="css/guia-jogo.css">
+  <link rel="stylesheet" href="css/throne.css">
+  <link rel="stylesheet" href="css/urgencia.css">
+  <link rel="stylesheet" href="css/fun.css">
+  <link rel="stylesheet" href="css/exploracao2.css">
+  <link rel="stylesheet" href="css/diplomacia-conversa.css">
+  <link rel="stylesheet" href="css/povo-atalhos.css">
+  <link rel="stylesheet" href="css/pesquisa-popup.css">
+  <link rel="stylesheet" href="css/mapa-vida.css">
+  <link rel="stylesheet" href="css/avisos.css">
+  <link rel="stylesheet" href="css/layout-largo.css">
+  <link rel="stylesheet" href="css/misterios.css">
+  <link rel="stylesheet" href="css/fase-d.css">
+  <link rel="stylesheet" href="css/fase-e.css">
 </head>
 <body class="dashboard-body">
 
@@ -110,6 +130,7 @@
           <span class="panel-corner bl"></span><span class="panel-corner br"></span>
           <div class="kh-banner">
             <div class="kh-cloth" id="khCloth"><span id="khSymbol">👑</span></div>
+            <div class="kh-brasao" id="khBrasao" title="Brasão de armas do reino"></div>
           </div>
           <div class="kh-info">
             <h1 id="khName">—</h1>
@@ -224,7 +245,7 @@
 
       <!-- MODAL: GERENCIAR CIDADE -->
       <div class="modal-overlay hidden" id="manageSettlementOverlay">
-        <div class="modal-panel parchment-panel" style="max-width:720px;">
+        <div class="modal-panel parchment-panel manage-wide">
           <span class="panel-corner tl"></span><span class="panel-corner tr"></span>
           <span class="panel-corner bl"></span><span class="panel-corner br"></span>
           <button class="modal-close" id="manageSettlementClose">✕</button>
@@ -596,6 +617,8 @@
                 <option value="religiao">⛪ Religiões e Locais Sagrados</option>
                 <option value="infra">🛣️ Infraestrutura (estradas, portos, rotas)</option>
                 <option value="rotas">🛒 Rotas de comércio e 🕸️ conspirações</option>
+                <option value="tratados">🤝 Tratados e guerras (linhas entre reinos)</option>
+                <option value="logistica">📦 Suprimentos dos exércitos (linhas)</option>
               </select>
               <button class="btn btn-secondary btn-sm" id="mapFullscreenBtn">⛶ Tela Cheia</button>
             </div>
@@ -702,16 +725,54 @@
 <script src="js/mapview.js"></script>
 <script src="js/musica.js"></script>
 <script src="js/media.js"></script>
+<script src="js/biblioteca-musical.js"></script>
 <script src="js/painel-campanha.js"></script>
 <script src="js/painel-religiao-infra.js"></script>
 <script src="js/painel-guerra-cultura.js"></script>
 <script src="js/painel-tecnologia-comercio.js"></script>
 <script src="js/dados-ajuda.js"></script>
+<script src="js/bandeira.js"></script>
+  <script src="js/brasao.js"></script>
+  <script src="js/cidade2d.js"></script>
+  <script src="js/cassino.js"></script>
+  <script src="js/arcade/core.js"></script>
+  <script src="js/arcade/muralha.js"></script>
+  <script src="js/arcade/arena.js"></script>
+  <script src="js/arcade/corvos.js"></script>
+  <script src="js/arcade/guardioes.js"></script>
+  <script src="js/arcade/corrida.js"></script>
+  <script src="js/arcade/masmorra.js"></script>
+  <script src="js/arcade/briga.js"></script>
+  <script src="js/arcade/naval.js"></script>
+  <script src="js/arcade/furtivo.js"></script>
+  <script src="js/arcade/cripta.js"></script>
+  <script src="js/arcade/sprites.js"></script>
+  <script src="js/arcade/ui.js"></script>
+  <script src="js/submundo.js"></script>
+  <script src="js/gestao.js"></script>
+  <script src="js/tutorial-conteudo.js"></script>
+  <script src="js/guia-conteudo.js"></script>
+  <script src="js/throne.js"></script>
+  <script src="js/fun.js"></script>
+  <script src="js/urgencia.js"></script>
+  <script src="js/metas.js"></script>
+  <script src="js/mercadores.js"></script>
+  <script src="js/finais.js"></script>
+  <script src="js/juice.js"></script>
+  <script src="js/cidade-hub.js"></script>
+  <script src="js/guia-jogo.js"></script>
+  <script src="js/cidade-segredos.js"></script>
+  <script src="js/cidade-povo.js"></script>
+<script src="js/hooks.js"></script>
+<script src="js/exploracao2.js"></script>
+<script src="js/diplomacia-conversa.js"></script>
+<script src="js/pesquisa-popup.js"></script>
 <script src="js/kingdom.js"></script>
 <script src="js/world.js"></script>
 <script src="js/minigamesCore.js"></script>
 <script src="js/minigames.js"></script>
 <script src="js/mapart.js"></script>
+<script src="js/panorama-real.js"></script>
 <script src="js/vivo.js"></script>
 <script src="js/cenarios.js"></script>
 <script src="js/icones.js"></script>
@@ -723,14 +784,35 @@
 <script src="js/rivais.js"></script>
 <script src="js/resgate.js"></script>
 <script src="js/cidade-janela.js"></script>
+<script src="js/admin.js"></script>
 <script src="js/abas-mais.js"></script>
 <script src="js/ironman.js"></script>
 <script src="js/telemetria.js"></script>
 <script src="js/obras-extra.js"></script>
 <script src="js/ux.js"></script>
+<script src="js/populacao-pulso.js"></script>
+<script src="js/atalhos-jogador.js"></script>
+<script src="js/avisos.js"></script>
+<script src="js/misterios.js"></script>
+<script src="js/minigame-sons.js"></script>
+<script src="js/salvamento.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/a11y.js"></script>
 <script src="js/account.js"></script>
+<script src="js/conta-extra.js"></script>
+<script src="js/bandeira-editor.js"></script>
+<script src="js/sala-escuta.js"></script>
+<script src="js/atalhos-teste.js"></script>
+<script src="js/vassalos-ia.js"></script>
+<script src="js/dinastia-extra.js"></script>
+<script src="js/religiao-extra.js"></script>
+<script src="js/diplomacia-extra.js"></script>
+<script src="js/pressao-extra.js"></script>
+<script src="js/transporte-extra.js"></script>
+<script src="js/cronica.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/mapa-vida.js"></script>
+<script src="js/musica-geral.js"></script>
+<script src="js/aparencia.js"></script>
 </body>
 </html>

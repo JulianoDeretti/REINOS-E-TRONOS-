@@ -1,0 +1,53 @@
+/* Etapa 140 (Fase C): mistérios */
+.mx-spot { position: absolute; z-index: 6; width: 26px; height: 26px; padding: 0; border: 0; background: none; font-size: 17px; opacity: .3; cursor: help; filter: grayscale(.6); transition: opacity .25s, transform .25s, filter .25s; animation: mxRespira 5s ease-in-out infinite; }
+.mx-spot::before { content: attr(data-g); }
+.mx-spot:hover, .mx-spot:focus-visible { opacity: .95; filter: none; transform: scale(1.35) rotate(-8deg); }
+@keyframes mxRespira { 50% { transform: translateY(-2px) rotate(4deg); } }
+.mx-tl { top: 6px; left: 8px; } .mx-tr { top: 6px; right: 8px; } .mx-bl { bottom: 6px; left: 8px; } .mx-br { bottom: 6px; right: 8px; } .mx-ml { top: 48%; left: 2px; } .mx-mr { top: 48%; right: 2px; }
+.mx-treme { animation: mxTreme .4s; } @keyframes mxTreme { 25% { transform: rotate(-20deg) scale(1.2); } 75% { transform: rotate(18deg) scale(1.2); } }
+.mx-segura { opacity: 1; filter: none; animation: mxSegura 1.5s linear; } @keyframes mxSegura { from { box-shadow: 0 0 0 0 rgba(255,215,106,.9); } to { box-shadow: 0 0 0 16px rgba(255,215,106,0); transform: scale(1.5); } }
+.mx-achou { opacity: 1 !important; transform: scale(2.2) rotate(360deg) !important; transition: transform .6s, opacity .6s; }
+.mx-carta { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 80; width: min(520px, calc(100vw - 24px)); background: #f6ecd2; color: #2a1d0b; border: 2px solid #8a6a2a; border-radius: 6px; padding: 14px 18px; box-shadow: 0 16px 40px rgba(0,0,0,.55); font-family: var(--font-body, serif); animation: mxCarta .5s cubic-bezier(.2,1.3,.4,1); }
+@keyframes mxCarta { from { opacity: 0; transform: translateX(-50%) rotate(-6deg) scale(.7); } }
+.mx-carta small { letter-spacing: .08em; color: #7a5520; font-weight: 700; } .mx-carta p { font-size: 17px; font-style: italic; margin: 8px 0; } .mx-lupa { position: absolute; right: 10px; top: -24px; font-size: 44px; animation: mxLupa 1.4s ease; } @keyframes mxLupa { from { transform: translate(-80px, 40px) scale(.5); } }
+.mx-carta-bt { display: flex; gap: 8px; justify-content: flex-end; } .mx-carta-bt button, .mx-btn, .mx-juiz button { background: #5a3f17; color: #fff3d0; border: 1px solid #c9a227; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.mx-ov { position: fixed; inset: 0; z-index: 72; background: rgba(8,6,4,.72); display: flex; align-items: center; justify-content: center; padding: 12px; } .mx-ov[hidden] { display: none; }
+.mx-livro { width: min(1200px, 100%); height: min(860px, 100%); display: flex; flex-direction: column; background: linear-gradient(90deg, #e9dcb8, #f6ecd2 8%, #f6ecd2 92%, #e2d2a8); color: #2a1d0b; border: 3px solid #6b4a1e; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.6); overflow: hidden; }
+.mx-top { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #4a3214; color: #f6e3b0; } .mx-top h2 { margin: 0; font-size: 20px; flex: 1; } .mx-cont { font-size: 13px; } .mx-x { background: none; border: 0; color: #f6e3b0; font-size: 20px; cursor: pointer; }
+.mx-corpo { display: grid; grid-template-columns: 290px 1fr; flex: 1; min-height: 0; } .mx-lista { overflow: auto; border-right: 2px dashed #b09456; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+.mx-caso { display: grid; grid-template-columns: 30px 1fr; text-align: left; gap: 0 6px; padding: 7px 8px; border: 1px solid #b09456; border-radius: 8px; background: rgba(255,255,255,.4); color: #2a1d0b; cursor: pointer; } .mx-caso span { grid-row: span 2; font-size: 22px; } .mx-caso small { color: #6b5228; } .mx-caso.on { background: #ffe9a8; border-color: #8a6a2a; } .mx-caso:disabled { opacity: .5; cursor: not-allowed; } .mx-caso.st-resolvido { background: #dff0d4; }
+.mx-pagina { overflow: auto; padding: 14px 20px; } .mx-pagina h3 { margin: 0 0 6px; font-size: 22px; } .mx-pagina h4 { margin: 14px 0 6px; } .mx-intro { font-style: italic; font-size: 16px; }
+.mx-sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; } .mx-s { display: flex; flex-direction: column; padding: 8px; border: 1px solid #b09456; border-radius: 8px; background: rgba(255,255,255,.45); } .mx-si { font-size: 28px; } .mx-s small { color: #5a4420; } .mx-s.culpado { border: 2px solid #a3202e; background: #ffe0e0; }
+.mx-pistas li { margin: 4px 0; } .mx-pistas li.ok { font-style: italic; } .mx-pistas li.falta { color: #7a6340; } .mx-pistas li.falta small { display: block; color: #8a6a2a; }
+.mx-acusa { margin-top: 10px; padding: 10px; border: 2px solid #8a6a2a; border-radius: 10px; background: rgba(255,240,200,.6); } .mx-sus, .mx-mot { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .mx-sus label, .mx-mot label { display: flex; gap: 4px; align-items: center; padding: 4px 8px; border: 1px solid #b09456; border-radius: 16px; background: #fffaf0; cursor: pointer; }
+.mx-msg { color: #a3202e; min-height: 1em; } .mx-aviso { padding: 8px 10px; background: #fff3d6; border-left: 4px solid #c9a227; } .mx-premio { font-weight: 700; color: #4a6a1a; }
+.mx-resolvido { padding: 10px; border: 2px solid #4a8a3a; background: #e6f5dc; border-radius: 10px; margin: 8px 0; } .mx-vazio { text-align: center; padding: 40px 10px; } .mx-big { font-size: 60px; margin: 0; }
+.mx-juiz { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 90; width: min(480px, calc(100vw - 24px)); text-align: center; padding: 18px; border-radius: 14px; background: #2a1d0b; color: #f6e3b0; border: 3px solid #c9a227; box-shadow: 0 20px 60px rgba(0,0,0,.7); animation: mxCarta .5s; } .mx-juiz.erro { border-color: #a3202e; } .mx-martelo { font-size: 60px; animation: mxMartelo .8s ease 2; } @keyframes mxMartelo { 50% { transform: rotate(-35deg); } }
+@media (max-width: 760px) { .mx-corpo { grid-template-columns: 1fr; } .mx-lista { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 2px dashed #b09456; } .mx-caso { min-width: 180px; } }
+@media (prefers-reduced-motion: reduce) { .mx-spot, .mx-carta, .mx-lupa, .mx-juiz, .mx-martelo { animation: none; } }
+html.a11y-rm .mx-spot, html.a11y-rm .mx-carta, html.a11y-rm .mx-martelo { animation: none; }
+
+/* ===== Fase 2 (Etapa 145): mistérios ocultos e gatilhos de evento ===== */
+.mx-abas { display: flex; gap: 6px; flex: 1; margin-left: 10px; }
+.mx-aba { background: rgba(0,0,0,.18); border: 1px solid #b09456; color: #4a3214; border-radius: 8px 8px 0 0; padding: 5px 12px; cursor: pointer; font-size: 13.5px; }
+.mx-aba.on { background: #ffe9a8; font-weight: 700; }
+.mx-ocultos .mx-pagina { grid-column: 1 / -1; }
+.mx-oc { border: 1px solid #c3a86a; border-radius: 8px; padding: 8px 10px; margin: 6px 0; background: rgba(255,255,255,.5); }
+.mx-oc.mx-oc-done { opacity: .7; background: #e6f0dc; }
+.mx-oc b { font-size: 15px; } .mx-oc small { color: #7a5a28; }
+.mx-oc-q { font-style: italic; margin: 6px 0; } .mx-oc-cif { font-family: ui-monospace, monospace; letter-spacing: 3px; font-size: 18px; background: #2a2416; color: #ffe9a8; padding: 8px 10px; border-radius: 6px; margin: 6px 0; word-break: break-word; }
+.mx-oc-met { color: #6a5228; font-size: 13px; } .mx-oc-dica { color: #6a5228; font-size: 13px; } .mx-oc-dica summary { cursor: pointer; }
+.mx-solve { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; } .mx-solve input { flex: 1; min-width: 140px; padding: 6px 9px; border-radius: 6px; border: 1px solid #b09456; background: #fffaf0; color: #2a1a06; }
+.mx-solve-msg { color: #a3202e; font-size: 13px; flex-basis: 100%; min-height: 1em; }
+.mx-saga { border: 1px solid #8a6a2a; border-radius: 10px; padding: 10px 12px; margin: 8px 0; background: rgba(255,245,210,.6); }
+.mx-saga.done { border-color: #4a8a3a; background: #e6f5dc; } .mx-saga-caps { margin: 6px 0; color: #3a2d12; } .mx-saga-caps li { font-style: italic; margin: 3px 0; }
+.mx-ocul-fecho { background: #2a1d0b; color: #ffe9a8; border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
+.mx-carta-ocul { border-color: #c9a227; } .mx-carta-ocul .mx-ocul-txt { font-style: italic; } .mx-carta-ocul .mx-ocul-call { color: #7a5a20; font-weight: 700; } .mx-carta-ocul .mx-ocul-fecho { font-size: 13.5px; }
+.mx-tag-ocul { display: inline-block; vertical-align: middle; margin-left: 8px; font-size: 12px; font-weight: 700; color: #7a5a20; background: #fff2cc; border: 1px solid #c9a227; border-radius: 999px; padding: 1px 9px; }
+/* gatilhos de evento: aparecem num cantinho e somem */
+.mx-trig { position: absolute; left: -40px; z-index: 7; width: 34px; height: 34px; padding: 0; border: 0; background: none; font-size: 24px; cursor: pointer; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); animation: mxTrigDrift 11s linear forwards; }
+.mx-trig:hover { transform: scale(1.3); }
+@keyframes mxTrigDrift { 0% { left: -40px; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { left: calc(100% + 40px); opacity: 0; } }
+.mx-trig-mina, .mx-trig-exploracao, .mx-trig-cassino, .mx-trig-festa, .mx-trig-minigame { animation: mxTrigPisca 11s ease forwards; left: auto; right: 4%; }
+@keyframes mxTrigPisca { 0% { opacity: 0; transform: scale(.4); } 10% { opacity: .9; transform: scale(1); } 85% { opacity: .9; } 100% { opacity: 0; transform: scale(1.4); } }
+@media (prefers-reduced-motion: reduce) { .mx-trig { animation-duration: 11s; animation-timing-function: step-end; } }

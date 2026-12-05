@@ -99,7 +99,7 @@
 
       if (tab === 'alvos') {
         html += wr.warTargets.length ? `<div class="characters-grid">${wr.warTargets.map(t => `<div class="character-card" style="cursor:default; border-left:4px solid ${t.color};">
-          <span class="ch-icon">${t.symbol}</span><span class="ch-name">${escapeHtml(t.name)}</span><span class="ch-role">${escapeHtml(t.personality)}</span>
+          ${window.KOTBanner.aiIcon(t)}<span class="ch-name">${escapeHtml(t.name)}</span><span class="ch-role">${escapeHtml(t.personality)}</span>
           <div class="ch-stats"><span>🔬 Nível tecnológico ${t.techLevel}</span></div></div>`).join('')}</div>` : '<p class="hint">Nenhuma guerra em andamento.</p>';
       }
 
@@ -178,7 +178,7 @@
       el('cuTabs').innerHTML = CU_TABS.map(([k, label]) => `<button class="category-chip ${state.cuTab === k ? 'active' : ''}" data-cutab="${k}">${label}</button>`).join('');
       const tab = state.cuTab;
       let html = `<div class="pol-grid">
-        <div class="pol-meter"><div class="pm-head"><span>🏅 Prestígio cultural ${infoBtn('cult_prestige')}</span><strong>${cu.culturalPrestige}</strong></div></div>
+        <div class="pol-meter"><div class="pm-head"><span>🏅 Prestígio cultural ${infoBtn('cult_prestige')}</span><strong>${cu.culturalPrestige}</strong></div></div>${cu.tradition ? `<p class="hint">🎭 Tradição do povo: <strong>${escapeHtml(cu.tradition.name)}</strong>: ${escapeHtml(cu.tradition.culture)}.</p>` : ''}
         <div class="pol-meter"><div class="pm-head"><span>✨ Prestígio religioso</span><strong>${cu.religiousPrestige}</strong></div></div>
         <div class="pol-meter"><div class="pm-head"><span>🧳 Renda de turismo/dia</span><strong>💰 ${cu.tourismIncome}</strong></div></div>
       </div>`;

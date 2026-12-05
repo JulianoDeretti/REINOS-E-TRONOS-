@@ -1,0 +1,18 @@
+/* Etapa 122 — janela do Submundo */
+.sm-overlay { position: fixed; inset: 0; z-index: 9310; background: rgba(6,4,14,.9); display: flex; align-items: center; justify-content: center; padding: 14px; } .sm-overlay[hidden] { display: none; }
+.sm-win { width: min(1000px, 100%); max-height: 100%; display: flex; flex-direction: column; background: linear-gradient(180deg, #1a1626, #0d0a16); border: 2px solid #5a4a72; border-radius: 16px; color: #e6dcf2; box-shadow: 0 0 40px rgba(0,0,0,.8); overflow: hidden; }
+.sm-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #231a33; border-bottom: 1px solid #5a4a72; } .sm-top h2 { margin: 0; font-size: 1.3rem; color: #d7b8ff; letter-spacing: 1px; }
+.sm-x { background: #2f2340; color: #d7b8ff; border: 1px solid #5a4a72; border-radius: 8px; width: 34px; height: 34px; cursor: pointer; }
+.sm-body { padding: 14px 16px; overflow: auto; display: grid; gap: 14px; } .sm-intro { margin: 0; line-height: 1.5; }
+.sm-casino { background: rgba(122,31,53,.25); border: 1px solid #7a1f35; border-radius: 12px; padding: 10px 14px; } .sm-casino.off { background: rgba(60,50,90,.25); border-color: #4a3d63; } .sm-casino h3, .sm-log h3 { margin: 0 0 6px; color: #ffd77a; }
+.sm-orgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+.sm-org { background: #17121f; border: 1px solid #4a3d63; border-radius: 12px; padding: 12px; display: grid; gap: 8px; align-content: start; } .sm-org.caiu { opacity: .55; }
+.sm-org header { display: flex; align-items: center; gap: 10px; } .sm-org h3 { margin: 0; font-size: 1.05rem; color: #f4ead2; } .sm-ico { font-size: 1.8rem; } .sm-org small { color: #b6a6cc; } .sm-know { margin-left: auto; background: #2f2340; border-radius: 999px; padding: 2px 10px; font-size: .85rem; }
+.sm-org p { margin: 0; font-size: .9rem; line-height: 1.4; } .sm-org em { color: #b6a6cc; }
+.sm-facts { list-style: none; margin: 0; padding: 0; font-size: .88rem; display: grid; gap: 2px; } .sm-facts .mute { color: #7d6f93; }
+.sm-bar { display: block; height: 8px; border-radius: 6px; background: #2a2038; overflow: hidden; } .sm-bar i { display: block; height: 100%; background: linear-gradient(90deg, #6a5acd, #b3262e); }
+.sm-acts { display: flex; flex-wrap: wrap; gap: 6px; } .sm-btn { background: #2f2340; color: #f4ead2; border: 1px solid #7a5fa0; border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: .85rem; display: grid; text-align: left; } .sm-btn small { color: #ffb3b3; font-size: .7rem; } .sm-btn:disabled { opacity: .55; cursor: not-allowed; } .sm-btn:not(:disabled):hover { background: #4a3566; }
+.sm-btn:focus-visible, .sm-x:focus-visible { outline: 3px solid #7ff0ff; outline-offset: 2px; }
+.sm-log ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .88rem; max-height: 220px; overflow: auto; } .sm-log small { color: #b6a6cc; margin-right: 6px; }
+.sm-msg { color: #ffb3b3; margin: 0; font-weight: 600; } .sm-small { color: #b6a6cc; font-size: .8rem; margin: 0; }
+.sm-op { background: #201833; border: 1px dashed #7a5fa0; border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; } .sm-op.on { border-style: solid; border-color: #d7b8ff; } .sm-trail { margin: 0; padding-left: 16px; font-size: .8rem; color: #cbbfe0; }

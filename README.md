@@ -1,26 +1,35 @@
 # Kings or Thrones
 
-Simulador de reinos e civilizações medievais (Portugal medieval como ponto de partida): economia, população, política, diplomacia com IA que lembra o que você faz, eventos e arcos de história, campanha de 82 anos em cinco eras.
+Um simulador de reinos medievais jogado no navegador: funde uma cidade, administre população, economia, exército, diplomacia, magia, dinastia e muito mais — com eventos, missões, minijogos e mistérios de detetive para desvendar.
 
-- **Como o jogo funciona hoje:** [`DESIGN.md`](DESIGN.md)
-- **Histórico das etapas, decisões e medições:** [`CHANGELOG.md`](CHANGELOG.md)
-- **Testar com pessoas:** [`PLAYTEST.md`](PLAYTEST.md)
+## Como rodar localmente
 
-## Como rodar
-Requer **Node.js 18+**.
+Requisitos: **Node.js 20+**.
 
 ```bash
 cd backend
 npm install
-npm start          # http://localhost:3000
-npm test           # testes do servidor
-npm run test:e2e   # testes no navegador (Chromium/puppeteer)
+# (produção) defina um segredo de sessão:
+# node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+# e coloque em backend/.env como JWT_SECRET=...  (veja .env.example)
+npm start
 ```
 
-O banco é um SQLite em `backend/data/kings-or-thrones.sqlite`, criado na primeira execução. Saves de etapas anteriores continuam funcionando (migrações automáticas e não destrutivas).
+O servidor sobe em `http://localhost:3000` e já serve o jogo (frontend) na mesma porta.
 
-## Estado
-O projeto tem **mais de 250 testes de servidor e ~65 de navegador**. **Nenhuma pessoa além do autor jogou ainda**: os parâmetros de desenho marcados como "não calibrado" em `DESIGN.md` precisam de teste com jogadores (veja `PLAYTEST.md`).
+Nos sistemas com atalho, dá para usar `iniciar.sh` (Linux/macOS) ou `iniciar.bat` (Windows) na raiz.
 
-## Teste com pessoas
-Há um pacote enxuto para enviar a testadores (`kings-or-thrones-teste.zip`: 1,5 MB, sem o Chromium nem as ferramentas de teste, com `iniciar.bat` / `iniciar.sh`, `COMO-JOGAR.md` e `PARA-QUEM-APLICA-O-TESTE.md`). Veja o `CHANGELOG.md` (Etapa 86).
+## Estrutura
+
+- `backend/` — API em Node.js + Express, com banco SQLite (`better-sqlite3`). Todo o estado do jogo fica aqui.
+- `frontend/` — o jogo em si (HTML/CSS/JavaScript, sem framework).
+
+## Segurança
+
+O projeto já vem com: cabeçalhos de segurança + CSP, limitação de taxa, proteção contra CSRF, cookies de sessão `HttpOnly`/`Secure`/`SameSite`, validação e sanitização de entradas, política de senha forte, tokens de sessão assinados (JWT) com segredo em variável de ambiente e revogação por versão, painel de administrador verificado no servidor com registro de auditoria, e consultas SQL parametrizadas. Veja `SECURITY.md`.
+
+**Nunca** versione `backend/data/` (banco, backups, segredo do JWT) nem o `.env` — já estão no `.gitignore`.
+
+## Hospedagem
+
+Por usar um servidor Node persistente com SQLite em disco, o jogo roda bem em hosts com disco persistente (uma VPS, Render, Railway, Fly.io, ou o seu próprio computador). Plataformas **apenas serverless** não mantêm o banco em disco entre requisições.

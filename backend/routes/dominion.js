@@ -1,0 +1,22 @@
+// routes/dominion.js — Etapa 125: governante local, domínios conquistados, corrupção, pactos secretos
+const express = require('express'); const router = express.Router(); const { requireAuth } = require('../middleware/auth'); const { getKingdomIdForUser } = require('../controllers/buildingsController'); const D = require('../game/dominion');
+router.use(requireAuth);
+const run = (f) => (req, res) => { try { return res.json(f(getKingdomIdForUser(req.userId), req)); } catch (e) { return res.status(e.status || 400).json({ error: e.message }); } };
+const B = (req) => req.body || {};
+router.get('/', run((kid) => D.view(kid)));
+router.get('/city/:id/governor', run((kid, req) => D.governorView(kid, req.params.id)));
+router.post('/city/:id/governor/request/:mid', run((kid, req) => D.answerRequest(kid, req.params.id, req.params.mid, B(req).approve === true)));
+router.post('/conquer', run((kid, req) => D.conquer(kid, B(req))));
+router.post('/realm/:aid/macro', run((kid, req) => D.setMacro(kid, req.params.aid, B(req))));
+router.post('/realm/:aid/governor', run((kid, req) => D.replaceRealmGovernor(kid, req.params.aid, B(req).characterId)));
+router.post('/realm/:aid/release', run((kid, req) => D.releaseRealm(kid, req.params.aid)));
+router.post('/war/:aid/assault', run((kid, req) => D.assaultKing(kid, req.params.aid)));
+router.post('/war/:aid/peace', run((kid, req) => D.makePeace(kid, req.params.aid)));
+router.post('/realm/:aid/reconquer', run((kid, req) => D.reconquerRealm(kid, req.params.aid)));
+router.post('/investigate', run((kid, req) => D.investigate(kid, B(req).type === 'realm' ? 'realm' : 'city', Number(B(req).id))));
+router.post('/pact/:pid/break', run((kid, req) => D.breakPact(kid, req.params.pid)));
+router.post('/corruption/adopt', run((kid) => D.adoptCorruption(kid)));
+router.post('/corruption/leave', run((kid) => D.leaveCorruption(kid)));
+router.post('/corruption/ally', run((kid, req) => D.allyFaction(kid, B(req).orgId)));
+router.post('/corruption/break', run((kid, req) => D.breakAlliance(kid, B(req).orgId)));
+module.exports = router;

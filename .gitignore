@@ -1,0 +1,35 @@
+# ===== Segredos e dados (NUNCA versionar) =====
+.env
+.env.*
+!.env.example
+**/data/
+**/*.sqlite
+**/*.sqlite-wal
+**/*.sqlite-shm
+**/.jwt_secret
+**/ADMIN-LOGIN.txt
+**/backups/
+
+# ===== Dependências e build =====
+node_modules/
+**/node_modules/
+dist/
+build/
+coverage/
+balance-out/
+**/balance-out/
+
+# ===== Arquivos de teste/dev pesados =====
+**/tests/e2e/screenshots/
+*.log
+
+# ===== Pacotes e material interno de desenvolvimento =====
+*.zip
+privado/
+
+# ===== Sistema operacional / editor =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

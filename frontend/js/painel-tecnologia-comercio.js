@@ -10,6 +10,10 @@
       el('techTabs').innerHTML = TECH_TABS.map(([k, label]) => `<button class="category-chip ${state.techTab === k ? 'active' : ''}" data-techtab="${k}">${label}${k === 'invencoes' && t.inventions.some(i => i.status === 'nova') ? ' (!)' : ''}</button>`).join('');
       const tab = state.techTab;
       let html = techHeader(t);
+      { // Etapa 136: faixa "ao vivo" com as pesquisas em andamento, visível em QUALQUER aba (antes só a aba Pesquisa mostrava o andamento)
+        const act = t.active || []; const freeSlots = Math.max(0, (t.slots || 0) - act.length); const hasAvail = (t.techs || []).some(x => x.status === 'available');
+        html += `<div class="tech-live" id="techLive"><div class="tl-h">🔬 Em pesquisa agora (${act.length}/${t.slots || 0})</div>${act.map(a => `<div class="tl-row"><span>${a.icon} <strong>${escapeHtml(a.name)}</strong></span><div class="tl-bar"><i style="width:${a.daysTotal ? Math.round(((a.daysTotal - a.daysRemaining) / a.daysTotal) * 100) : 0}%"></i></div><span>${a.daysRemaining} dia${a.daysRemaining === 1 ? '' : 's'}</span></div>`).join('')}${freeSlots && hasAvail ? `<div class="tl-idle ${act.length ? '' : 'warn'}">${act.length ? '🟡' : '⚠️'} ${act.length ? `${freeSlots} espaço(s) livre(s) para pesquisa.` : 'Nada está sendo pesquisado!'} Escolha uma tecnologia na árvore.</div>` : ''}</div>`;
+      }
 
       if (tab === 'arvore') {
         const q = (state.techSearch || '').toLowerCase();
@@ -92,7 +96,7 @@
         html += `<div class="ficha-section-title">Nível Tecnológico dos Outros Reinos ${infoBtn('spy')}</div>
           <p class="hint">Espionagem científica custa 200💰 e tem sorteio: pode roubar uma tecnologia, ser flagrada (incidente diplomático) ou falhar. Intervalo de 8 dias.</p>
           <div class="characters-grid">${t.kingdoms.map(k => `<div class="character-card" style="cursor:default; border-left:4px solid ${k.color};">
-            <span class="ch-icon">${k.symbol}</span><span class="ch-name">${escapeHtml(k.name)}</span><span class="ch-role">${k.eraIcon} ${escapeHtml(k.era)}</span>
+            ${window.KOTBanner.aiIcon(k)}<span class="ch-name">${escapeHtml(k.name)}</span><span class="ch-role">${k.eraIcon} ${escapeHtml(k.era)}</span>
             <div class="ch-stats"><span>🔬 Nível ${k.level}</span><span>${k.focusIcon} ${escapeHtml(k.focusName)}</span></div>
             <button class="btn btn-secondary" data-tech-spy="${k.id}">🕵️ Espionar</button></div>`).join('')}</div>
           <p class="hint">Seu nível: ${t.techLevel}. Contadores: ${t.counters.spies} missões bem-sucedidas · ${t.counters.lostRecovered} tecnologias perdidas recuperadas · ${t.counters.techLost} esquecidas.</p>`;
@@ -142,7 +146,7 @@
     // EXPLORAÇÃO (Etapa 11): nevoa, expedicoes, descobertas, cartografia...
     // ==============================================================
     const EXP_TABS = [
-      ['visao', '🧭 Visão Geral'], ['expedicoes', '🧭 Expedições'], ['descobertas', '📜 Descobertas'], ['cartografia', '🗺️ Cartografia'],
+      ['mapa', '🗺️ Mapa'], ['minas', '⛏️ Minas'], ['visao', '🧭 Visão Geral'], ['expedicoes', '🧭 Expedições'], ['descobertas', '📜 Descobertas'], ['cartografia', '🗺️ Cartografia'],
       ['bestiario', '🐉 Bestiário'], ['artefatos', '🏺 Artefatos'], ['recursos', '💎 Recursos Raros'], ['projetos', '🏰 Maravilhas'],
       ['missoes', '📌 Missões'], ['exploradores', '🎒 Exploradores'], ['historia', '📖 História'],
     ];
@@ -152,6 +156,7 @@
     function renderExploration() {
       const x = state.exploration;
       if (!x) return;
+      const X2 = window.KOT && window.KOT.explore2;
       el('expTabs').innerHTML = EXP_TABS.map(([k, label]) => `<button class="category-chip ${state.expTab === k ? 'active' : ''}" data-exptab="${k}">${label}${k === 'expedicoes' && x.expeditions.some(e => e.decision) ? ' (!)' : ''}</button>`).join('');
       const tab = state.expTab;
       let html = `<div class="pol-grid">
@@ -173,7 +178,7 @@
           <div class="bc-stats">${Object.entries(x.modifiers).filter(([, v]) => Math.abs(v) > 0.01).map(([k, v]) => `<span class="bc-stat prod">${TECH_EFFECT_LABELS[k] || k} ${v > 0 ? '+' : ''}${Math.round(v * 10) / 10}</span>`).join('') || '<span class="hint">Nenhum ainda.</span>'}</div>
           <div class="ficha-section-title">Reinos Vizinhos Explorando ${infoBtn('rivals')}</div>
           <div class="bc-stats">${x.kingdoms.map(k => `<span class="bc-stat" style="border-left:3px solid ${k.color};">${k.symbol} ${escapeHtml(k.name)}: ~${k.explored}% explorado, ${k.claims} local(is) reivindicado(s)</span>`).join('')}</div>
-          <button class="btn btn-primary" id="newExpedBtn" style="margin-top:12px;">🧭 Organizar Nova Expedição</button>`;
+          <div class="xv-actions"><button class="btn btn-primary" data-go-tab="mapa">🗺️ Abrir o mapa e escolher a área</button> <button class="btn btn-secondary" data-go-tab="minas">⛏️ Explorar uma mina</button> <button class="btn btn-ghost" id="newExpedBtn">🧭 Organizar Nova Expedição</button></div>`;
       }
 
       if (tab === 'expedicoes') {
@@ -183,6 +188,7 @@
             <div class="pl-head"><span>${e.typeIcon} <strong>${escapeHtml(e.name)}</strong></span><span class="bc-level">${EXP_STATUS_LABEL[e.status]}</span></div>
             <div class="hint">${escapeHtml(e.typeName)} · ${e.transportIcon} ${escapeHtml(e.transport)} · Líder: ${escapeHtml(e.leader)} · Destino: (${e.target.row + 1},${e.target.col + 1}) ${TERRAIN_ICON[e.target.terrain] || ''}</div>
             <div class="hint">👥 ${e.alive}/${e.members} vivos${e.injured ? ` · 🩹 ${e.injured} feridos` : ''} · 🎒 suprimentos: ${e.supplies}</div>
+            ${X2 ? X2.sceneHtml(e) : ''}
             ${e.status === 'em_curso' ? `${polBar(e.progress)}<div class="hint">Dia ${e.elapsed}/${e.totalDays} · fase: ${e.phase === 'ida' ? 'em viagem' : e.phase === 'exploracao' ? 'explorando' : 'retornando'}</div>` : `<div class="hint">${escapeHtml(e.result || '')}</div>`}
             ${e.decision ? `<div class="exp-decision"><strong>⚠️ ${escapeHtml(e.decision.title)}</strong><p>${escapeHtml(e.decision.text)}</p>
               ${e.decision.options.map(o => `<button class="btn btn-secondary" data-exp-decide="${e.id}" data-option="${o.key}">${o.label}${o.skill ? ` (${o.chance}%)` : ''}</button>`).join('')}</div>` : ''}
@@ -196,7 +202,8 @@
         html += x.sites.length ? `<div class="bc-stats" style="margin-bottom:10px;">${Object.entries(STATUS_LABEL).map(([k, l]) => `<span class="bc-stat">${l}: ${x.sites.filter(s => s.status === k).length}</span>`).join('')}</div>
           <div class="pol-laws">${x.sites.map(s => `<div class="pol-law"><div class="pl-head"><span>${s.icon} <strong>${escapeHtml(s.name)}</strong></span><span class="bc-level">${STATUS_LABEL[s.status]}</span></div>
             <div class="hint">${TERRAIN_ICON[s.terrain] || ''} ${TERRAIN_LABEL[s.terrain] || ''} — (${s.row + 1},${s.col + 1})${s.typeName ? ` · ${escapeHtml(s.typeName)}` : ''}${s.rival ? ` · 🏴 reivindicado por ${escapeHtml(s.rival)}` : ''}</div>
-            ${s.detail ? `<div class="hint">${escapeHtml(s.detail)}</div>` : ''}</div>`).join('')}</div>` : '<p class="hint">Nenhum local descoberto ainda — envie expedições para avistar segredos do mundo.</p>';
+            ${s.detail ? `<div class="hint">${escapeHtml(s.detail)}</div>` : ''}
+            <div class="pl-actions">${['mina_antiga', 'deposito', 'rare_resource'].includes(s.type) ? `<button class="btn btn-primary" data-mine-site="${s.id}">⛏️ Explorar a mina</button>` : ''}<button class="btn btn-ghost" data-site-map="${s.territoryId}">📍 Ver no mapa</button></div></div>`).join('')}</div>` : '<p class="hint">Nenhum local descoberto ainda — envie expedições para avistar segredos do mundo.</p>';
       }
 
       if (tab === 'cartografia') {
@@ -273,7 +280,9 @@
       if (tab === 'historia') {
         html += x.history.length ? `<ul class="history-list">${x.history.map(h => `<li><span class="h-icon">${h.icon}</span><div><span class="h-year">ANO ${h.year}</span><span class="h-title">${escapeHtml(h.title)}</span></div></li>`).join('')}</ul>` : '<p class="hint">Nenhum acontecimento de exploração ainda.</p>';
       }
+      if (tab === 'mapa' || tab === 'minas') html += '<div id="expTabBox"></div>';
       el('expBody').innerHTML = html;
+      if (X2) { const deps2 = { state, rerender: renderExploration, refreshAll, showToast, openQuickExpedition }; if (tab === 'mapa' || tab === 'minas') X2.mount(tab, el('expTabBox'), x, deps2); else if (tab === 'expedicoes') X2.afterExpeditions(el('expBody'), x, deps2); }
     }
 
     async function expAction(fn, prefix) {
@@ -283,7 +292,10 @@
     el('expTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-exptab]'); if (!b) return; state.expTab = b.dataset.exptab; renderExploration(); });
     el('expBody').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.id === 'newExpedBtn') openQuickExpedition(null);
+      if (b.dataset.goTab) { state.expTab = b.dataset.goTab; renderExploration(); }
+      else if (b.dataset.mineSite) { const X2 = window.KOT.explore2; if (X2) X2.openMineById(Number(b.dataset.mineSite), { state, rerender: renderExploration, refreshAll, showToast, openQuickExpedition }); }
+      else if (b.dataset.siteMap) { const X2 = window.KOT.explore2; if (X2) X2.focusMap(Number(b.dataset.siteMap), { state, rerender: renderExploration, refreshAll, showToast, openQuickExpedition }); }
+      else if (b.id === 'newExpedBtn') openQuickExpedition(null);
       else if (b.dataset.expDecide) expAction(() => Api.decideExpedition(b.dataset.expDecide, b.dataset.option), '🧭');
       else if (b.dataset.expRecall) expAction(() => Api.recallExpedition(b.dataset.expRecall), '↩️');
       else if (b.dataset.expLog) { state.expLogOpen = state.expLogOpen === Number(b.dataset.expLog) ? null : Number(b.dataset.expLog); renderExploration(); }
@@ -303,7 +315,7 @@
         <div class="ficha-name" style="margin-bottom:10px;">🧭 Nova Expedição</div>
         <div class="field"><label>Nome (opcional)</label><input type="text" id="qeName" placeholder="Ex.: Expedição das Areias"></div>
         <div class="field"><label>Tipo de expedição</label><select id="qeType">${x.types.map(t => `<option value="${t.key}">${t.icon} ${t.name}</option>`).join('')}</select></div>
-        <div class="field"><label>Território de destino (ID)</label><input type="number" id="qeTarget" value="${territoryId || ''}" placeholder="Clique numa região no mapa para ver o ID"></div>
+        <div class="field"><label>Território de destino (ID)</label><input type="number" id="qeTarget" value="${territoryId || (state.exploreTarget && state.exploreTarget.id) || ''}" placeholder="Use o botão Escolher no mapa"></div>
         <div class="field"><label>Transporte</label><select id="qeTransport">${x.transports.map(t => `<option value="${t.key}" ${!t.available ? 'disabled' : ''}>${t.icon} ${t.name} (alcance ${t.range})${!t.available ? ` — requer ${t.tech}` : ''}</option>`).join('')}</select></div>
         <div class="field"><label>Líder</label><select id="qeLeader">${explorers.map(e => `<option value="${e.id}">${e.icon} ${escapeHtml(e.name)} (${e.specialtyName}, ${e.main} ${e.mainValue})</option>`).join('') || '<option value="">Nenhum explorador disponível — contrate um na aba Exploradores</option>'}</select></div>
         <div class="field"><label>Companheiros (opcional, até 3)</label><select id="qeCompanions" multiple size="4">${explorers.map(e => `<option value="${e.id}">${e.icon} ${escapeHtml(e.name)}</option>`).join('')}</select></div>
@@ -313,6 +325,7 @@
         <div id="qeAlert" class="alert alert-error"></div>
         <button class="btn btn-primary btn-block" id="qeConfirm">🧭 Partir</button>`;
       expedOverlay.classList.remove('hidden');
+      if (window.KOT.explore2) { try { window.KOT.explore2.decorateModal(x, el); } catch (err) { /* sem decoração */ } }
       el('qeMembers').addEventListener('input', (e) => { el('qeMembersLabel').textContent = e.target.value; });
       el('qeConfirm').addEventListener('click', async () => {
         const companions = Array.from(el('qeCompanions').selectedOptions).map(o => o.value);
@@ -322,7 +335,7 @@
             leaderId: Number(el('qeLeader').value) || null, companions, members: Number(el('qeMembers').value), supply: el('qeSupply').value, equipment: el('qeEquip').value });
           showToast(`🧭 ${r.message}`);
           expedOverlay.classList.add('hidden');
-          state.expTab = 'expedicoes';
+          state.exploreTarget = null; state.expTab = 'expedicoes';
           await refreshAll(true);
         } catch (err) { alertBox.textContent = err.message; alertBox.classList.add('show'); }
       });
@@ -372,7 +385,7 @@
       if (tab === 'reinos') {
         html += `<p class="hint">Cada reino vizinho produz em excesso (superávit — compra barato de você) e precisa de certos recursos (déficit — paga mais). A relação melhora com o comércio. ${infoBtn('ai_profile')}</p>
           <div class="characters-grid">${ti.kingdoms.map(k => `<div class="character-card" style="cursor:default; border-left:4px solid ${k.color};">
-            <span class="ch-icon">${k.symbol}</span><span class="ch-name">${escapeHtml(k.name)}</span><span class="ch-role">${escapeHtml(k.personalityLabel)} · tarifa ${k.tariff}%</span>
+            ${window.KOTBanner.aiIcon(k, { suf: "t" })}<span class="ch-name">${escapeHtml(k.name)}</span><span class="ch-role">${escapeHtml(k.personalityLabel)} · tarifa ${k.tariff}%</span>
             <div class="ch-stats"><span>🤝 Relação ${k.relation}</span></div>
             <div class="hint">📈 Superávit: ${k.surplus.map(s => s.icon + ' ' + escapeHtml(s.name)).join(', ') || '—'}</div>
             <div class="hint">📉 Déficit: ${k.deficit.map(s => s.icon + ' ' + escapeHtml(s.name)).join(', ') || '—'}</div>
@@ -598,7 +611,7 @@
           </div>
           <div class="ficha-section-title">Reinos com quem você negocia</div>
           <div class="characters-grid">${dp.relations.slice(0, 6).map(r => `<div class="character-card" style="cursor:default; border-left:4px solid ${r.color};">
-            <span class="ch-icon">${r.symbol}</span><span class="ch-name">${escapeHtml(r.name)}</span><span class="ch-role">${relStanceChip(r)}</span>
+            ${window.KOTBanner.aiIcon(r)}<span class="ch-name">${escapeHtml(r.name)}</span><span class="ch-role">${relStanceChip(r)}</span>
             <div class="ch-stats"><span>🤝 Confiança ${r.trust}</span>${r.hasAlliance ? '<span>⚔️ Aliado</span>' : ''}</div>
           </div>`).join('')}</div>`;
       }
@@ -611,10 +624,11 @@
           </div>`).join('') : '') +
           `<div class="ficha-section-title">Relações com Cada Reino ${infoBtn('relations')}</div>
           <div class="characters-grid">${dp.relations.map(r => `<div class="character-card" style="cursor:default; border-left:4px solid ${r.color};">
-            <span class="ch-icon">${r.symbol}</span><span class="ch-name">${escapeHtml(r.name)}</span><span class="ch-role">${relStanceChip(r)}</span>
+            ${window.KOTBanner.aiIcon(r, { suf: "b" })}<span class="ch-name">${escapeHtml(r.name)}</span><span class="ch-role">${relStanceChip(r)}</span>
             <div class="ch-stats"><span>🤝 Confiança ${r.trust}</span><span>🎖️ Respeito ${r.respect}</span></div>
             <div class="ch-stats"><span>😨 Medo ${r.fear}</span>${r.embassyLevel ? `<span>🏛️ ${escapeHtml(r.embassyName)}</span>` : ''}</div>
             <div class="hint">${r.hasAlliance ? '⚔️ Aliados · ' : ''}${r.hasNonAggression ? '🤝 Não-agressão · ' : ''}Tarifa comercial: ${r.tariffDelta >= 0 ? '+' : ''}${r.tariffDelta}%</div>
+            <button class="btn btn-primary dip-talk-btn" data-talk="${r.id}" title="Abrir uma conversa com o soberano deste reino">💬 Conversar</button>
             ${!r.atWar ? `<button class="btn btn-ghost" data-declare-war="${r.id}" style="margin-top:6px;">⚔️ Declarar Guerra</button>` : '<span class="bc-level" style="margin-top:6px;">⚔️ EM GUERRA</span>'}
           </div>`).join('')}</div>`;
       }
@@ -667,7 +681,11 @@
       }
 
       if (tab === 'negociar') {
-        html += `<p class="hint">Negociações são resolvidas na hora, com sorteio baseado na confiança e no respeito. ${infoBtn('negotiate')}</p>
+        html += `<div class="ficha-section-title">💬 Conversar com o soberano <button type="button" class="info-btn" data-info="talk" title="O que é isso?">ⓘ</button></div>
+          <p class="hint">Uma conversa cara a cara: 3 respostas prontas ou o que você quiser escrever. O soberano responde no tom da relação entre os reinos, e dá para fazer as pazes, firmar tratados, pedir ajuda… ou brigar.</p>
+          <div class="tech-controls"><select id="talkAi">${dp.relations.map(r => `<option value="${r.id}">${r.symbol} ${escapeHtml(r.name)} (confiança ${r.trust}${r.atWar ? ', EM GUERRA' : ''})</option>`).join('')}</select><button class="btn btn-primary" id="talkBtn">💬 Conversar</button></div>
+          <div class="ficha-section-title">⚡ Negociação rápida (sorteio) ${infoBtn('negotiate')}</div>
+          <p class="hint">Negociações rápidas são resolvidas na hora, com sorteio baseado na confiança e no respeito.</p>
           <div class="tech-controls">
             <select id="negAi">${dp.relations.map(r => `<option value="${r.id}">${r.symbol} ${escapeHtml(r.name)} (confiança ${r.trust})</option>`).join('')}</select>
             <select id="negKind">${dp.negotiationTypes.map(n => `<option value="${n.key}">${escapeHtml(n.label)}</option>`).join('')}</select>
@@ -766,7 +784,9 @@
     el('dpTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-dptab]'); if (!b) return; state.dpTab = b.dataset.dptab; renderDiplomacy(); });
     el('dpBody').addEventListener('click', async (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.demand) dpAction(() => Api.resolveDiploDemand(b.dataset.demand, b.dataset.action), '🕊️');
+      if (b.dataset.talk) { if (window.KOT && window.KOT.talk) window.KOT.talk.open(Number(b.dataset.talk)); }
+      else if (b.id === 'talkBtn') { if (window.KOT && window.KOT.talk) window.KOT.talk.open(Number(el('talkAi').value)); }
+      else if (b.dataset.demand) dpAction(() => Api.resolveDiploDemand(b.dataset.demand, b.dataset.action), '🕊️');
       else if (b.dataset.declareWar) { if (confirm('Tem certeza que deseja declarar guerra? Isso rompe tratados e bloqueia o comércio com este reino.')) dpAction(() => Api.declareWar(b.dataset.declareWar), '⚔️'); }
       else if (b.id === 'signTreatyBtn') dpAction(() => Api.signTreaty(Number(el('treatyAi').value), el('treatyType').value), '📜');
       else if (b.dataset.breakTreaty) dpAction(() => Api.breakTreaty(b.dataset.breakTreaty), '💥');

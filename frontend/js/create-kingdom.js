@@ -7,19 +7,7 @@
   const TOTAL_STEPS = 6;
 
   // 30 simbolos, cada um com nome exibido (nao dependemos so do desenho).
-  const SYMBOLS = [
-    { emoji: '👑', name: 'Coroa' }, { emoji: '🦁', name: 'Leão' }, { emoji: '🐺', name: 'Lobo' },
-    { emoji: '🦅', name: 'Águia' }, { emoji: '🐉', name: 'Dragão' }, { emoji: '🐍', name: 'Serpente' },
-    { emoji: '☀️', name: 'Sol' }, { emoji: '🌙', name: 'Lua' }, { emoji: '⚔️', name: 'Espadas' },
-    { emoji: '🛡️', name: 'Escudo' }, { emoji: '🕯️', name: 'Chama' }, { emoji: '⭐', name: 'Estrela' },
-    { emoji: '🌊', name: 'Onda' }, { emoji: '⛰️', name: 'Montanha' }, { emoji: '🌳', name: 'Árvore' },
-    { emoji: '💎', name: 'Diamante' }, { emoji: '🏰', name: 'Castelo' }, { emoji: '🐻', name: 'Urso' },
-    { emoji: '🦌', name: 'Cervo' }, { emoji: '🐎', name: 'Cavalo' }, { emoji: '🔨', name: 'Martelo' },
-    { emoji: '🛠️', name: 'Machado' }, { emoji: '🏹', name: 'Arco' }, { emoji: '🗼', name: 'Torre' },
-    { emoji: '🌸', name: 'Flor' }, { emoji: '💀', name: 'Crânio' }, { emoji: '🔥', name: 'Fênix' },
-    { emoji: '🐲', name: 'Grifo' }, { emoji: '🦉', name: 'Coruja' }, { emoji: 'ᚱ', name: 'Runa' },
-    { emoji: '🐈', name: 'Gato Preto' },
-  ];
+  const KB = window.KOTBanner; const SYMBOLS = KB.CATALOG.symbols; // Etapa 104: catálogo único (os 31 antigos vêm primeiro, na mesma ordem)
 
   // Paleta de cores nomeadas (pedido explicito: branco, preto e uma boa
   // variedade de tons nomeados, alem da grande grade de 300 cores).
@@ -42,12 +30,12 @@
   const TERRAIN_ICON = {
     floresta: '🌲', montanha: '⛰️', planicie: '🌾', deserto: '🏜️', oceano: '🌊',
     pantano: '🐊', tundra: '🌬️', selva: '🌴', costa: '🏖️', vale: '🏞️', colina: '⛅',
-    vulcanica: '🌋', congelada: '🧊', magico: '🔮', ruinas: '🏛️', antigas: '🗿',
+    vulcanica: '🌋', congelada: '🧊', magico: '🔮', ruinas: '🏛️', antigas: '🗿', savana: '🦒', recife: '🐠', desconhecido: '❓', // Etapa 138: savana e recife apareciam como casas VAZIAS no mapa da fundação
   };
   const TERRAIN_LABEL = {
     floresta: 'Floresta', montanha: 'Montanha', planicie: 'Planície', deserto: 'Deserto', oceano: 'Oceano',
     pantano: 'Pântano', tundra: 'Tundra', selva: 'Selva', costa: 'Costa', vale: 'Vale', colina: 'Colina',
-    vulcanica: 'Vulcânica', congelada: 'Congelada', magico: 'Mágica', ruinas: 'Ruínas', antigas: 'Terras Antigas',
+    vulcanica: 'Vulcânica', congelada: 'Congelada', magico: 'Mágica', ruinas: 'Ruínas', antigas: 'Terras Antigas', savana: 'Savana', recife: 'Recife', desconhecido: 'Região desconhecida',
   };
 
   const state = {
@@ -57,7 +45,7 @@
     capitalName: '',
     color: '#8B2E2E',
     bannerSymbol: '👑',
-    bannerPattern: 'solid',
+    bannerPattern: 'solid', bannerBorder: 'nenhuma', bannerBorderColor: '', bannerBase: 'nenhuma', bannerSymbol2: '', bannerSize: 'medio', bannerShape: 'retangular', bannerPatternColor: '',
     government: null,
     territoryId: null,
     territoryLabel: null,
@@ -153,52 +141,36 @@
   // ------------------------------------------------------------
   // Simbolos da bandeira (30, com nome visivel + tooltip)
   // ------------------------------------------------------------
-  const symbolGrid = el('symbolGrid');
-  SYMBOLS.forEach((sym) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.title = sym.name;
-    btn.innerHTML = `<span>${sym.emoji}</span><span class="sym-name">${sym.name}</span>`;
-    if (sym.emoji === state.bannerSymbol) btn.classList.add('active');
-    btn.addEventListener('click', () => {
-      state.bannerSymbol = sym.emoji;
-      [...symbolGrid.children].forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      updateBannerPreview();
-    });
-    symbolGrid.appendChild(btn);
-  });
-
-  // ------------------------------------------------------------
-  // Padrao da bandeira
-  // ------------------------------------------------------------
-  const patternGrid = el('patternGrid');
-  patternGrid.querySelectorAll('.pattern-opt').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.bannerPattern = btn.dataset.pattern;
-      patternGrid.querySelectorAll('.pattern-opt').forEach(b => b.classList.toggle('active', b === btn));
-      updateBannerPreview();
-    });
-  });
-
-  // CORRIGIDO: usar backgroundColor (nao o atalho "background") para nao
-  // apagar o background-image que os padroes (listras/diagonal/chevron)
-  // definem via classe CSS. Esse era o bug que travava os padroes.
-  /* Etapa 92: bandeira de duas cores (a divisão sobrepõe o padrão) */
-  function divisionGradient(c1, c2, d) {
-    if (d === 'metade') return `linear-gradient(90deg, ${c1} 50%, ${c2} 50%)`; if (d === 'faixa') return `linear-gradient(180deg, ${c1} 0 33%, ${c2} 33% 67%, ${c1} 67%)`;
-    if (d === 'diagonal') return `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)`; if (d === 'quartelado') return `conic-gradient(${c1} 0 25%, ${c2} 0 50%, ${c1} 0 75%, ${c2} 0)`; return '';
+  const symbolGrid = el('symbolGrid'); let symCat = ''; let symQuery = '';
+  const norm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function renderSymbols() {
+    const lista = SYMBOLS.filter((s) => (!symCat || s.cat === symCat) && (!symQuery || norm(s.name).includes(norm(symQuery)))); el('symCount').textContent = `(${lista.length} de ${SYMBOLS.length})`; symbolGrid.innerHTML = '';
+    lista.forEach((sym) => { const btn = document.createElement('button'); btn.type = 'button'; btn.title = sym.name; btn.setAttribute('aria-label', sym.name); btn.innerHTML = `<span>${sym.emoji}</span><span class="sym-name">${sym.name}</span>`; if (sym.emoji === state.bannerSymbol) btn.classList.add('active');
+      btn.addEventListener('click', () => { state.bannerSymbol = sym.emoji; [...symbolGrid.children].forEach((c) => c.classList.remove('active')); btn.classList.add('active'); updateBannerPreview(); }); symbolGrid.appendChild(btn); });
+    if (!lista.length) symbolGrid.innerHTML = '<p class="hint">Nenhum símbolo com esse nome.</p>';
   }
-  el('divisionGrid').querySelectorAll('.pattern-opt').forEach((btn) => btn.addEventListener('click', () => { state.bannerDivision = btn.dataset.division; el('divisionGrid').querySelectorAll('.pattern-opt').forEach((b) => b.classList.toggle('active', b === btn)); updateBannerPreview(); }));
+  { const cats = el('symCats'); const mk = (nome, valor) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (valor === symCat ? ' active' : ''); b.textContent = nome; b.dataset.cat = valor; b.addEventListener('click', () => { symCat = valor; [...cats.children].forEach((c) => c.classList.toggle('active', c === b)); renderSymbols(); }); cats.appendChild(b); }; mk('Todos', ''); KB.CATALOG.categories.forEach((c) => mk(c, c)); }
+  el('symSearch').addEventListener('input', (e) => { symQuery = e.target.value.trim(); renderSymbols(); }); renderSymbols();
+  // segundo símbolo (pequeno, no canto)
+  { const g2 = el('symbol2Grid'); SYMBOLS.forEach((sym) => { const b = document.createElement('button'); b.type = 'button'; b.title = sym.name; b.setAttribute('aria-label', 'Segundo símbolo: ' + sym.name); b.textContent = sym.emoji; b.addEventListener('click', () => { state.bannerSymbol2 = sym.emoji; [...g2.children].forEach((c) => c.classList.toggle('active', c === b)); updateBannerPreview(); }); g2.appendChild(b); });
+    el('sym2Clear').addEventListener('click', () => { state.bannerSymbol2 = ''; [...g2.children].forEach((c) => c.classList.remove('active')); updateBannerPreview(); }); }
+
+  // ------------------------------------------------------------
+  // Padrão, divisão, borda, base, tamanho e formato: botões gerados do CATÁLOGO, com miniatura do resultado
+  // ------------------------------------------------------------
+  const GRIDS = [['patternGrid', 'patterns', 'bannerPattern', 'pattern', true], ['divisionGrid', 'divisions', 'bannerDivision', 'division', true], ['borderGrid', 'borders', 'bannerBorder', 'border', true], ['baseGrid', 'bases', 'bannerBase', 'base', false], ['sizeGrid', 'sizes', 'bannerSize', 'size', false], ['shapeGrid', 'shapes', 'bannerShape', 'shape', true]];
+  function optsFromState(over = {}) { return { symbol: state.bannerSymbol, bg: state.color, bg2: state.bannerBg2, pattern: state.bannerPattern, division: state.bannerDivision, patternColor: el('patternColorAuto').checked ? '' : state.bannerPatternColor, border: state.bannerBorder, borderColor: el('borderColorAuto').checked ? '' : state.bannerBorderColor, base: state.bannerBase, symbol2: state.bannerSymbol2, size: state.bannerSize, shape: state.bannerShape, ...over }; }
+  const thumbs = []; // [span da miniatura, campo, chave]
+  GRIDS.forEach(([gid, lista, stKey, field, comMiniatura]) => { const g = el(gid); KB.CATALOG[lista].forEach((it) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pattern-opt' + (state[stKey] === it.key ? ' active' : ''); b.dataset[field] = it.key; b.title = it.name; b.setAttribute('aria-pressed', String(state[stKey] === it.key));
+      if (comMiniatura) { const th = document.createElement('span'); th.className = 'thumb'; b.appendChild(th); thumbs.push([th, field, it.key]); } const lab = document.createElement('span'); lab.className = 'thumb-name'; lab.textContent = it.name; b.appendChild(lab);
+      b.addEventListener('click', () => { state[stKey] = it.key; g.querySelectorAll('.pattern-opt').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', String(x === b)); }); updateBannerPreview(); }); g.appendChild(b); }); });
+  let thumbTimer = 0; function refreshThumbs() { cancelAnimationFrame(thumbTimer); thumbTimer = requestAnimationFrame(() => { thumbs.forEach(([span, field, key], n) => { span.innerHTML = KB.svg({ ...optsFromState({ symbol: '', symbol2: '', base: 'nenhuma' }), [field]: key }, { id: 'th' + n, label: '' }); }); }); }
   el('bannerColor2').addEventListener('input', (e) => { state.bannerBg2 = e.target.value; updateBannerPreview(); });
-  function updateBannerPreview() {
-    const cloth = el('bannerCloth');
-    cloth.style.backgroundColor = state.color;
-    cloth.style.setProperty('--pat-color', darken(state.color, 0.5));
-    cloth.className = 'banner-cloth' + (state.bannerPattern !== 'solid' && state.bannerDivision === 'inteira' ? ` pattern-${state.bannerPattern}` : '');
-    cloth.style.backgroundImage = state.bannerDivision === 'inteira' ? '' : divisionGradient(state.color, state.bannerBg2, state.bannerDivision);
-    el('bannerSymbolPreview').textContent = state.bannerSymbol;
-  }
+  el('patternColor').addEventListener('input', (e) => { state.bannerPatternColor = e.target.value; el('patternColorAuto').checked = false; updateBannerPreview(); }); el('patternColorAuto').addEventListener('change', updateBannerPreview);
+  el('borderColor').addEventListener('input', (e) => { state.bannerBorderColor = e.target.value; el('borderColorAuto').checked = false; updateBannerPreview(); }); el('borderColorAuto').addEventListener('change', updateBannerPreview);
+  function updateBannerPreview() { el('bannerCloth').innerHTML = KB.svg(optsFromState(), { id: 'prev', label: 'Prévia da sua bandeira' }); refreshThumbs(); }
+  // marca de volta nos botões o que o estado tem (reinos prontos e sorteio mudam o estado por fora)
+  function syncGrids() { GRIDS.forEach(([gid, , stKey, field]) => el(gid).querySelectorAll('.pattern-opt').forEach((x) => { const on = x.dataset[field] === state[stKey]; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); })); [...symbolGrid.children].forEach((c) => c.classList.toggle('active', (SYMBOLS.find((s) => s.name === c.title) || {}).emoji === state.bannerSymbol)); [...el('symbol2Grid').children].forEach((c) => c.classList.toggle('active', c.textContent === state.bannerSymbol2)); el('bannerColor2').value = state.bannerBg2; }
   selectColor(state.color);
   updateBannerPreview();
 
@@ -350,7 +322,7 @@
     const host = el('identityBody');
     if (!IDS.data) { try { IDS.data = await Api.getOrigins(); } catch (err) { host.innerHTML = `<p style="color:#7a1f2b;">${escapeHtml(err.message)}</p>`; return; } }
     const d = IDS.data;
-    const card = (kind, o, cur) => `<button type="button" class="id-card${cur === o.key ? ' active' : ''}" data-kind="${kind}" data-key="${o.key}"><span class="id-ico">${o.icon}</span><strong>${escapeHtml(o.name)}</strong><small>${escapeHtml(o.story)}</small>${o.bonus ? `<small class="id-pos">+ ${escapeHtml(o.bonus.replace(/^[+−-]\s*/, ''))}</small>` : ''}${o.cost ? `<small class="id-neg">− ${escapeHtml(o.cost.replace(/^[+−-]\s*/, ''))}</small>` : ''}</button>`;
+    const card = (kind, o, cur) => `<button type="button" class="id-card${cur === o.key ? ' active' : ''}" data-kind="${kind}" data-key="${o.key}"><span class="id-ico">${o.icon}</span><strong>${escapeHtml(o.name)}</strong><small>${escapeHtml(o.story)}</small>${o.bonus ? `<small class="id-pos">+ ${escapeHtml(o.bonus.replace(/^[+−-]\s*/, ''))}</small>` : ''}${o.culture ? `<small class="id-pos">🎭 Na cultura: ${escapeHtml(o.culture)}</small>` : ''}${o.cost ? `<small class="id-neg">− ${escapeHtml(o.cost.replace(/^[+−-]\s*/, ''))}</small>` : ''}</button>`;
     host.innerHTML = `
       <h3 class="id-section">Origem do povo</h3><div class="id-grid" data-group="origin">${d.origins.map((o) => card('origin', o, state.origin)).join('')}</div><p class="hint-inline">Sem origem escolhida, o reino começa do jeito padrão. Clique de novo na escolhida para desmarcar.</p>
       <h3 class="id-section">Quem governa: passado</h3><div class="id-grid" data-group="rulerPast">${d.pasts.map((o) => card('rulerPast', o, state.rulerPast)).join('')}</div>
@@ -375,15 +347,18 @@
   function identityPayload() {
     const o = {}; if (state.origin) o.origin = state.origin; if (state.rulerPast) o.rulerPast = state.rulerPast; if (state.tradition) o.tradition = state.tradition; if (state.rulerTraits.length) o.rulerTraits = state.rulerTraits;
     if (state.faithOn && state.faithName.trim() && state.faithPrinciples.length === 2) o.faith = { name: state.faithName.trim(), principles: state.faithPrinciples };
-    if (state.dynasty) o.dynasty = state.dynasty; if (state.motto) o.motto = state.motto; if (state.bannerDivision !== 'inteira') { o.bannerDivision = state.bannerDivision; o.bannerBg2 = state.bannerBg2; } return o;
+    if (state.dynasty) o.dynasty = state.dynasty; if (state.motto) o.motto = state.motto; if (state.bannerDivision !== 'inteira') { o.bannerDivision = state.bannerDivision; o.bannerBg2 = state.bannerBg2; } const eb = optsFromState(); if (state.bannerBorder !== 'nenhuma') { o.bannerBorder = state.bannerBorder; if (eb.borderColor) o.bannerBorderColor = eb.borderColor; } if (state.bannerBase !== 'nenhuma') o.bannerBase = state.bannerBase; if (state.bannerSymbol2) o.bannerSymbol2 = state.bannerSymbol2; if (state.bannerSize !== 'medio') o.bannerSize = state.bannerSize; if (state.bannerShape !== 'retangular') o.bannerShape = state.bannerShape; if (eb.patternColor) o.bannerPatternColor = eb.patternColor; return o;
   }
   // reinos prontos e sorteio: preenchem TUDO e levam direto ao resumo (dá para voltar e mudar qualquer coisa)
   const PRESETS = {
-    vale: { name: 'Vale Dourado', ruler: 'Aurora', capital: 'Alvorada', color: '#3b7a3a', sym: 14, pattern: 'solid', gov: 'monarquia_constitucional', origin: 'colonos_alem_mar', past: 'sacerdote', tradition: 'hospitalidade', traits: ['generoso', 'trabalhador'], faith: { name: 'Fé da Colheita', principles: ['fartura', 'acolher'] }, dynasty: 'Casa Aurora', motto: 'A terra provê', terrain: ['planicie', 'vale'] },
-    mar: { name: 'República do Sal', ruler: 'Maré', capital: 'Porto Alvorada', color: '#1f5f8f', sym: 12, pattern: 'stripes', gov: 'republica', origin: 'republica_mercantil', past: 'mercador', tradition: 'engenho', traits: ['racional', 'carismatico'], dynasty: 'Casa da Maré', motto: 'Vento em popa', terrain: ['costa', 'recife'] },
-    montanha: { name: 'Pico Antigo', ruler: 'Brenna', capital: 'Rocha Funda', color: '#6a4a3a', sym: 13, pattern: 'chevron', gov: 'aristocracia', origin: 'cla_montanhas', past: 'soldado', tradition: 'bravura', traits: ['corajoso', 'protetor'], faith: { name: 'Culto da Pedra', principles: ['tradicao', 'rigor'] }, dynasty: 'Clã do Pico', motto: 'Firmes como a pedra', terrain: ['montanha', 'colina'] },
+    vale: { name: 'Vale Dourado', banner: { bannerDivision: 'tripartido_h', bannerBg2: '#f2e3b3', bannerBorder: 'simples', bannerBase: 'disco' }, ruler: 'Aurora', capital: 'Alvorada', color: '#3b7a3a', sym: 14, pattern: 'solid', gov: 'monarquia_constitucional', origin: 'colonos_alem_mar', past: 'sacerdote', tradition: 'hospitalidade', traits: ['generoso', 'trabalhador'], faith: { name: 'Fé da Colheita', principles: ['fartura', 'acolher'] }, dynasty: 'Casa Aurora', motto: 'A terra provê', terrain: ['planicie', 'vale'] },
+    mar: { name: 'República do Sal', banner: { bannerDivision: 'faixa', bannerBg2: '#e8e8e8', bannerBorder: 'dupla', bannerShape: 'andorinha' }, ruler: 'Maré', capital: 'Porto Alvorada', color: '#1f5f8f', sym: 12, pattern: 'stripes', gov: 'republica', origin: 'republica_mercantil', past: 'mercador', tradition: 'engenho', traits: ['racional', 'carismatico'], dynasty: 'Casa da Maré', motto: 'Vento em popa', terrain: ['costa', 'recife'] },
+    montanha: { name: 'Pico Antigo', banner: { bannerDivision: 'cruz_nordica', bannerBg2: '#d4af37', bannerBorder: 'grossa', bannerShape: 'pendao' }, ruler: 'Brenna', capital: 'Rocha Funda', color: '#6a4a3a', sym: 13, pattern: 'chevron', gov: 'aristocracia', origin: 'cla_montanhas', past: 'soldado', tradition: 'bravura', traits: ['corajoso', 'protetor'], faith: { name: 'Culto da Pedra', principles: ['tradicao', 'rigor'] }, dynasty: 'Clã do Pico', motto: 'Firmes como a pedra', terrain: ['montanha', 'colina'] },
   };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  // Etapa 104: no "Reino aleatório" a bandeira sai de verdade variada (símbolo, padrão, divisão, borda, base e formato)
+  function randomHeraldry() { const pick = (l) => l[Math.floor(Math.random() * l.length)].key; const dv = Math.random() < 0.65 ? pick(KB.CATALOG.divisions.filter((d) => d.key !== 'inteira')) : 'inteira'; const cores = ['#f2e3b3', '#d4af37', '#e8e8e8', '#2b2113', '#7a1f1f', '#1f4f7a', '#2f6b3a'];
+    return { bannerDivision: dv, bannerBg2: cores[Math.floor(Math.random() * cores.length)], bannerPattern: Math.random() < 0.4 ? pick(KB.CATALOG.patterns) : state.bannerPattern, bannerBorder: Math.random() < 0.6 ? pick(KB.CATALOG.borders) : 'nenhuma', bannerBase: Math.random() < 0.4 ? pick(KB.CATALOG.bases) : 'nenhuma', bannerShape: Math.random() < 0.3 ? pick(KB.CATALOG.shapes) : 'retangular', bannerSize: pick(KB.CATALOG.sizes), bannerSymbol: SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)].emoji, bannerSymbol2: Math.random() < 0.3 ? SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)].emoji : '' }; }
   async function applyPreset(key) {
     hideAlert(); let pr = PRESETS[key];
     if (!IDS.data) { try { IDS.data = await Api.getOrigins(); } catch (err) { showError(err.message); return; } } /* o resumo precisa dos nomes de origem, passado e tradição */
@@ -393,7 +368,7 @@
       pr = { name: pick(['Reino de Aldoria', 'Terras do Norte', 'Reino de Vale Claro', 'Reino da Estrela', 'Reino de Corvalho']), ruler: pick(['Elandra', 'Bram', 'Isolde', 'Magnus', 'Rowena', 'Cedric']), capital: pick(['Valoria', 'Pedra Alta', 'Porto Claro', 'Monte Sol', 'Campo Largo']), color: faixa, sym: Math.floor(Math.random() * 30), pattern: pick(['solid', 'stripes', 'cross', 'diagonal', 'chevron']), gov: pick(govs), origin: pick(d.origins).key, past: pick(d.pasts).key, tradition: pick(d.traditions).key, traits, dynasty: '', motto: '', terrain: ['planicie', 'vale', 'costa', 'colina', 'floresta'] };
     }
     state.kingdomName = pr.name; state.rulerName = pr.ruler; state.capitalName = pr.capital; el('kingdomName').value = pr.name; el('rulerName').value = pr.ruler; el('capitalName').value = pr.capital;
-    state.dynasty = pr.dynasty || ''; state.motto = pr.motto || ''; el('dynasty').value = state.dynasty; el('motto').value = state.motto; state.color = pr.color; state.bannerSymbol = (SYMBOLS[pr.sym] || SYMBOLS[0]).emoji; state.bannerPattern = pr.pattern; selectColor(state.color); updateBannerPreview();
+    state.dynasty = pr.dynasty || ''; state.motto = pr.motto || ''; el('dynasty').value = state.dynasty; el('motto').value = state.motto; state.color = pr.color; state.bannerSymbol = (SYMBOLS[pr.sym] || SYMBOLS[0]).emoji; state.bannerPattern = pr.pattern; Object.assign(state, { bannerDivision: 'inteira', bannerBorder: 'nenhuma', bannerBase: 'nenhuma', bannerSymbol2: '', bannerSize: 'medio', bannerShape: 'retangular', bannerPatternColor: '', bannerBorderColor: '' }, pr.banner || randomHeraldry()); el('patternColorAuto').checked = true; el('borderColorAuto').checked = true; selectColor(state.color); updateBannerPreview(); syncGrids();
     state.government = pr.gov; state.origin = pr.origin; state.rulerPast = pr.past; state.tradition = pr.tradition; state.rulerTraits = [...pr.traits]; state.faithOn = !!pr.faith; state.faithName = pr.faith ? pr.faith.name : ''; state.faithPrinciples = pr.faith ? [...pr.faith.principles] : [];
     if (state.governments.length === 0) { try { await loadGovernments(); } catch { /* o resumo mostra só o nome */ } }
     if (state.territories.length === 0) { renderWizardLegend(); await loadMap(); }
@@ -467,7 +442,7 @@
       <div class="summary-item"><span class="k">GOVERNANTE</span><span class="v">${escapeHtml(state.rulerName)}</span></div>
       <div class="summary-item"><span class="k">CAPITAL</span><span class="v">${escapeHtml(state.capitalName)}</span></div>
       <div class="summary-item"><span class="k">GOVERNO</span><span class="v">${gov ? `${gov.icon} ${escapeHtml(gov.name)}` : '—'}</span></div>
-      <div class="summary-item"><span class="k">BANDEIRA</span><span class="v">${state.bannerSymbol} — padrão ${state.bannerPattern}</span></div>
+      <div class="summary-item"><span class="k">BANDEIRA</span><span class="v"><span class="sum-flag">${KB.svg(optsFromState(), { id: 'sum', label: 'Sua bandeira' })}</span> ${state.bannerSymbol} ${(KB.CATALOG.patterns.find((p) => p.key === state.bannerPattern) || {}).name || ''}${state.bannerDivision !== 'inteira' ? ' · ' + (KB.CATALOG.divisions.find((p) => p.key === state.bannerDivision) || {}).name : ''}</span></div>
       <div class="summary-item"><span class="k">COR DO REINO</span><span class="v"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${state.color};vertical-align:middle;margin-right:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3);"></span>${state.color.toUpperCase()}</span></div>
       ${state.origin && IDS.data ? `<div class="summary-item"><span class="k">ORIGEM</span><span class="v">${escapeHtml((IDS.data.origins.find((o) => o.key === state.origin) || {}).name || '')}</span></div>` : ''}
       ${state.rulerPast && IDS.data ? `<div class="summary-item"><span class="k">PASSADO</span><span class="v">${escapeHtml((IDS.data.pasts.find((o) => o.key === state.rulerPast) || {}).name || '')}</span></div>` : ''}
@@ -499,8 +474,10 @@
         bannerPattern: state.bannerPattern,
         territoryId: state.territoryId,
         ...identityPayload(),
+        custom: window.KotWizFun && window.KotWizFun.custom ? window.KotWizFun.custom() : undefined,
       });
       el('foundLabel').textContent = '👑 Reino fundado! Redirecionando…';
+      if (window.KotWizFun && !((criado && criado.warnings) || []).length) { try { await window.KotWizFun.ceremony(state.kingdomName || 'Seu reino'); } catch (_e) { /* festa opcional */ } }
       const avisos = (criado && criado.warnings) || []; if (avisos.length) { showError('Reino fundado, mas: ' + avisos.join(' ')); } /* nada de erro mudo: o jogador lê o aviso antes de seguir */
       setTimeout(() => { window.location.href = 'kingdom.html'; }, avisos.length ? 4500 : 700);
     } catch (err) {
@@ -515,7 +492,8 @@
   // ------------------------------------------------------------
   (async function boot() {
     try {
-      const { hasKingdom } = await Api.me();
+      const { hasKingdom, user } = await Api.me();
+      if (user && user.onboardingDone === false) { window.location.href = 'tutorial.html'; return; } // Etapa 124: tutorial antes de fundar o reino
       if (hasKingdom) { window.location.href = 'kingdom.html'; return; }
       el('loading').classList.add('hidden');
       el('wizardWrap').classList.remove('hidden');

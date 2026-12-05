@@ -3,6 +3,7 @@
 
 (function () {
   if (!Api.isLoggedIn()) { window.location.href = 'login.html'; return; }
+  Api.me().then((m) => { if (m && m.user && m.user.onboardingDone === false) window.location.href = 'tutorial.html'; }).catch(() => {}); // Etapa 124: sem tutorial concluído não há acesso livre ao jogo
 
   const el = (id) => document.getElementById(id);
   const TERRAIN_ICON = {
@@ -22,8 +23,8 @@
     { key: 'food', icon: '🌾', label: 'Comida', core: true },
     { key: 'wood', icon: '🌳', label: 'Madeira', core: true },
     { key: 'stone', icon: '🧱', label: 'Pedra', core: true },
-    { key: 'iron', icon: '⛏️', label: 'Ferro', core: true },
-    { key: 'crystals', icon: '💎', label: 'Cristais', core: true },
+    { key: 'iron', icon: '⛏️', label: 'Ferro', core: false },
+    { key: 'crystals', icon: '💎', label: 'Cristais', core: false },
     { key: 'coal', icon: '⚫', label: 'Carvão', core: false },
     { key: 'copper', icon: '🟤', label: 'Cobre', core: false },
     { key: 'silver', icon: '🥈', label: 'Prata', core: false },
@@ -62,7 +63,7 @@
     politics: null,
     polTab: 'visao',
     tech: null, techTab: 'arvore', techCat: 'all', techStatus: 'all', techSearch: '', techResearcher: '',
-    exploration: null, expTab: 'visao', expLogOpen: null,
+    exploration: null, expTab: 'mapa', expLogOpen: null,
     tradeIntl: null, tiTab: 'visao', tiLogOpen: null, tiPriceRes: null,
     diplomacy: null, dpTab: 'visao',
     war: null, wrTab: 'visao',
@@ -122,8 +123,13 @@
   function renderResourceStrip() {
     const res = state.kingdom.resources;
     const strip = el('resourceStrip');
+    // Etapa 129: no começo só aparecem ouro, comida, madeira e pedra; os outros entram na barra quando você passa a ter algum e NUNCA somem depois (zerar o ferro não esconde o ícone)
+    let visto = {}; const chave = 'kot_res_vistos_' + ((state.kingdom && state.kingdom.id) || '0');
+    try { visto = JSON.parse(localStorage.getItem(chave) || '{}'); } catch { visto = {}; }
+    let mudou = false; for (const r of RESOURCE_META) if (!r.core && res[r.key] > 0 && !visto[r.key]) { visto[r.key] = 1; mudou = true; }
+    if (mudou) { try { localStorage.setItem(chave, JSON.stringify(visto)); } catch { /* sem armazenamento: aparece enquanto houver estoque */ } }
     strip.innerHTML = RESOURCE_META
-      .filter(r => r.core || res[r.key] > 0)
+      .filter(r => r.core || res[r.key] > 0 || visto[r.key])
       .map(r => `<div class="resource-chip" data-resource="${r.key}" title="${r.label}: ${fmt(res[r.key])} — clique para detalhes">${r.icon} <span class="amt">${fmt(res[r.key])}</span></div>`)
       .join('');
     strip.querySelectorAll('[data-resource]').forEach((chip) => {
@@ -267,8 +273,8 @@
   function renderHeader() {
     const k = state.kingdom;
     const cloth = el('khCloth');
-    cloth.setAttribute('style', `background:${k.banner.background || k.color};` + patternStyle(k.banner.pattern, k.banner.background || k.color));
-    { const dv = k.banner.division, c1 = k.banner.background || k.color, c2 = k.banner.background2; if (dv && dv !== 'inteira' && c2) { /* Etapa 92: bandeira de duas cores */ cloth.style.backgroundImage = dv === 'metade' ? `linear-gradient(90deg, ${c1} 50%, ${c2} 50%)` : dv === 'faixa' ? `linear-gradient(180deg, ${c1} 0 33%, ${c2} 33% 67%, ${c1} 67%)` : dv === 'diagonal' ? `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)` : `conic-gradient(${c1} 0 25%, ${c2} 0 50%, ${c1} 0 75%, ${c2} 0)`; cloth.style.backgroundSize = ''; } }
+    { const kb = window.KOTBanner; /* Etapa 104: a bandeira do cabeçalho é o MESMO SVG do assistente (padrão, divisão, borda, base, formato, segundo símbolo) */ if (kb) { cloth.removeAttribute('style'); cloth.classList.add('kh-svg'); cloth.innerHTML = kb.svg(kb.fromApi(k.banner, k.color), { id: 'kh', label: `Bandeira do Reino de ${k.name}` }) + '<span id="khSymbol" hidden></span>'; } }
+    { const kr = window.KOTBrasao, bx = el('khBrasao'); /* Etapa 119: brasão de armas do reino (SVG determinístico) ao lado da bandeira */ if (kr && bx) bx.innerHTML = kr.svg(Object.assign(kr.fromKingdom(k), { id: 'khb' })); }
     el('khSymbol').textContent = k.banner.symbol;
     el('khName').textContent = `Reino de ${k.name}`;
     el('khSub').textContent = `Governado por ${k.rulerName} · Capital: ${k.capital?.name || '—'}${k.identity && k.identity.dynasty ? ' · Dinastia ' + k.identity.dynasty : ''}`; if (k.identity && k.identity.motto) el('khSub').title = '“' + k.identity.motto + '”';
@@ -373,6 +379,8 @@
     sancoes: [['#7a1f2b', 'Reino sancionado por você'], ['#e0a030', 'Disputa de fronteira pendente'], ['#9a9a9a', 'Sem sanção']],
     magia: [['🔮', 'Local mágico conhecido'], ['🐗', 'Clareira das Bestas'], ['🐙', 'Clareira dos Monstros Marinhos']],
     religiao: [['⛪', 'Templo / local sagrado conhecido'], ['#777777', 'Reino de fé desconhecida']],
+    logistica: [['#2e9e4f', 'Exército bem abastecido (60+)'], ['#e0a030', 'Suprimentos médios (30–59)'], ['#c0392b', 'Suprimentos críticos (< 30)'], ['🏴', 'Alvo do exército']],
+    tratados: [['#c0392b', 'Guerra (tracejada)'], ['#6b4fa3', 'Vassalagem'], ['#2e9e4f', 'Aliança'], ['#3f8fd9', 'Pacto de defesa'], ['#d9a441', 'Comércio'], ['#c79be0', 'Ciência e cultura (tracejada)'], ['#9a9a9a', 'Paz / não agressão (tracejada)']],
     rotas: [['#d9a441', 'Rota por terra (estrada ou caminho)'], ['#3f8fd9', 'Rota por mar'], ['#4ec9d6', 'Rota por rio ou canal'], ['#c79be0', 'Rota aérea (tracejada)'], ['#8a4fd8', 'Teletransporte (tracejada)'], ['#999999', 'Rota pausada'], ['🕸️', 'Conspiração conhecida (onde moram os conspiradores)']],
     infra: [['#8b6b3f', 'Estrada de terra'], ['#b0b0b0', 'Pavimentada'], ['#d9a441', 'Comercial'], ['#6b4fa3', 'Real'], ['#2f2f2f', 'Ferrovia'], ['🌉', 'Ponte'], ['🕳️', 'Túnel'], ['⚓', 'Porto'], ['📦', 'Instalação'], ['#3f8fd9', 'Canal'], ['#c0392b', 'Estrada em mau estado']],
   };
@@ -398,6 +406,22 @@
     const disputeAi = new Set((dp ? dp.borderDisputes : []).map(b => b.aiId));
     const embassyDone = new Set();
     const overlayIndex = { paths: new Map(), cons: new Map() };
+    if (layer === 'logistica') {
+      if (!state.mapOverlays || Date.now() - (state.mapOverlaysAt || 0) > 4000) { loadOverlays().then(() => applyMapLayer()); }
+      for (const l of ((state.mapOverlays || {}).supplyLines || [])) {
+        const nm = `Suprimentos de ${l.name}: ${l.supplies}% · moral ${l.morale}% · ${l.distance} regiões · ${l.roadShare}% por estrada`;
+        const byId = new Map(state.mapCells.map((c) => [c.t.id, c.t])); let endIdx = l.tiles.length - 1; while (endIdx > 0 && ((byId.get(l.tiles[endIdx]) || {}).terrain === 'desconhecido')) endIdx--;
+        l.tiles.forEach((id, i) => { const cur = overlayIndex.paths.get(id) || { color: l.color, dashed: true, names: [] }; cur.names.push(nm); if (i === endIdx) cur.end = true; overlayIndex.paths.set(id, cur); });
+      }
+    }
+    if (layer === 'tratados') {
+      if (!state.mapOverlays || Date.now() - (state.mapOverlaysAt || 0) > 4000) { loadOverlays().then(() => applyMapLayer()); }
+      for (const l of ((state.mapOverlays || {}).diploLines || [])) {
+        const nm = `${l.label}: ${l.name}${l.embassy ? ' 🏛️' : ''}`;
+        const byId = new Map(state.mapCells.map((c) => [c.t.id, c.t])); let endIdx = l.tiles.length - 1; while (endIdx > 0 && ((byId.get(l.tiles[endIdx]) || {}).terrain === 'desconhecido')) endIdx--; /* a ponta fica na última casa já explorada */
+        l.tiles.forEach((id, i) => { const cur = overlayIndex.paths.get(id) || { color: l.color, dashed: l.dashed, names: [] }; cur.names.push(nm); if (i === endIdx) cur.end = true; overlayIndex.paths.set(id, cur); });
+      }
+    }
     if (layer === 'rotas') {
       if (!state.mapOverlays || Date.now() - (state.mapOverlaysAt || 0) > 4000) { loadOverlays().then(() => applyMapLayer()); }
       const ov = state.mapOverlays || { routes: [], conspiracies: [] };
@@ -452,6 +476,12 @@
           if (m.port) cell.textContent = '⚓'; else if (m.fac && !m.structure) cell.textContent = m.fac;
           if (m.cond !== undefined && m.cond < 35) cell.style.outline = '1px solid #7a1f2b';
         }
+      } else if (layer === 'logistica') {
+        const info = overlayIndex.paths.get(t.id);
+        if (info) { cell.style.background = info.color; cell.textContent = info.end ? '🏴' : '┄'; cell.dataset.t0 = cell.title; cell.title = `${cell.title}\n${info.names.join(' · ')}`; }
+      } else if (layer === 'tratados') {
+        const info = overlayIndex.paths.get(t.id);
+        if (info) { cell.style.background = info.color; cell.textContent = info.end ? '🤝' : (info.dashed ? '┄' : '•'); cell.dataset.t0 = cell.title; cell.title = `${cell.title}\n${info.names.join(' · ')}`; }
       } else if (layer === 'rotas') {
         const ov = state.mapOverlays; if (!ov) continue;
         const info = overlayIndex.paths.get(t.id); const cons = overlayIndex.cons.get(t.id);
@@ -603,8 +633,9 @@
       if (t.isMine) {
         ownerHtml = `Este território pertence ao seu reino, governado por ${escapeHtml(state.kingdom.rulerName)}.`;
       } else if (t.isAi) {
-        ownerHtml = `Ocupado pelo <strong>${escapeHtml(t.kingdomName)}</strong> ${t.personality ? `(${escapeHtml(t.personality)})` : ''}. Ações diplomáticas e militares completas chegarão em uma etapa futura.
+        ownerHtml = `Ocupado pelo <strong>${escapeHtml(t.kingdomName)}</strong> ${t.personality ? `(${escapeHtml(t.personality)})` : ''}. Fale com o soberano para tentar paz, tratados ou ajuda.
           <div class="territory-actions">
+            ${t.aiId ? `<button class="btn btn-primary" id="talkTerrBtn" data-ai="${t.aiId}">💬 Conversar com o soberano</button>` : ''}
             <button class="btn btn-secondary" id="negotiateBtn" data-territory="${t.id}">🤝 Negociar Compra por 💰 ${fmt(t.negotiateCost)}</button>
             <button class="btn btn-ghost" disabled title="Disponível em uma etapa futura">⚔️ Declarar Guerra</button>
           </div>`;
@@ -633,6 +664,12 @@
       appendInfraTile(t.id, box);
       const quickBtn = document.getElementById('quickExpedBtn');
       if (quickBtn) quickBtn.addEventListener('click', () => openQuickExpedition(t.id));
+      if (t.explorationSite && ['mina_antiga', 'deposito', 'rare_resource'].includes(t.explorationSite.type) && window.KOT.explore2) {
+        const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'btn btn-primary'; mb.style.marginTop = '8px'; mb.textContent = '⛏️ Explorar a mina desta região';
+        mb.addEventListener('click', () => window.KOT.explore2.openMineById(t.explorationSite.id, { state, rerender: () => {}, refreshAll, showToast, openQuickExpedition }));
+        box.appendChild(mb);
+      }
+      const talkBtn = document.getElementById('talkTerrBtn'); if (talkBtn && window.KOT.talk) talkBtn.addEventListener('click', () => window.KOT.talk.open(Number(talkBtn.dataset.ai)));
       const claimBtn = document.getElementById('claimBtn');
       if (claimBtn) {
         claimBtn.addEventListener('click', async () => {
@@ -1232,6 +1269,7 @@
     manageBody.innerHTML = '<p class="hint">Carregando cidade...</p>';
     await refreshManagedCity(true);
   }
+  window.KOT.openManageSettlement = openManageSettlement; // Etapa 125: gancho para a janela ampliada (testes e atalhos)
   async function refreshManagedCity(first) {
     if (cityRefreshing || !currentManagedSettlementId) return; cityRefreshing = true;
     try {
@@ -1244,7 +1282,9 @@
   el('manageSettlementClose').addEventListener('click', () => manageOverlay.classList.add('hidden'));
   manageOverlay.addEventListener('click', (e) => { if (e.target === manageOverlay) manageOverlay.classList.add('hidden'); });
 
-  const C_TABS = [['visao', '🏛️ Visão'], ['mapa', '🗺️ Mapa Interno'], ['servicos', '🧰 Serviços'], ['construcoes', '🏗️ Construções'], ['politicas', '⚖️ Políticas'], ['comercio', '🛒 Comércio'], ['pessoas', '👥 Pessoas'], ['estoque', '📦 Estoque'], ['governo', '🏛️ Governo'], ['defesa', '🛡️ Defesa'], ['eventos', '📜 Eventos']];
+  const C_TABS = [['visao', '🏛️ Visão'], ['mapa', '🗺️ Mapa Interno'], ['servicos', '🧰 Serviços'], ['construcoes', '🏗️ Construções'], ['politicas', '⚖️ Políticas'], ['comercio', '🛒 Comércio'], ['pessoas', '👥 Pessoas'], ['estoque', '📦 Estoque'], ['governo', '🏛️ Governo'], ['defesa', '🛡️ Defesa'], ['governante', '🧑‍⚖️ Governante local'], ['conspiracao', '🕵️ Intrigas'], ['eventos', '📜 Eventos']];
+  const cityFirstSeen = (id) => { try { return localStorage.getItem('kot_city_first_' + id) === '1'; } catch (_e) { return false; } };
+  const cityFirstMark = (id) => { try { localStorage.setItem('kot_city_first_' + id, '1'); } catch (_e) { /* sem armazenamento */ } };
   function renderManageSettlement(d, o) {
     if (!o) { refreshManagedCity(); return; }
     const tabs = cityCapital ? C_TABS.filter(([k]) => ['visao', 'mapa', 'servicos', 'politicas', 'comercio', 'pessoas', 'eventos'].includes(k)) : C_TABS;
@@ -1288,7 +1328,7 @@
           <span class="bc-level">${b.categoryLabel}</span>
         </div>
         <div class="bc-cost">${costChipsHtml(b.cost)} <span class="bc-stat">⏳ ${b.buildDays}d</span></div>
-        ${b.locked ? `<div class="bc-upgrading">🔒 Requer: ${escapeHtml(b.requiresTech.name)}</div>` : `<div class="bc-actions"><button class="btn btn-primary" data-settle-build="${b.key}">Construir</button></div>`}
+        ${b.locked ? `<div class="bc-upgrading">🔒 Requer: ${escapeHtml(b.requiresTech.name)}</div>` : `${(() => { const falta = Object.entries(b.cost || {}).filter(([k, v]) => (res[k] || 0) < v); return falta.length ? `<div class="hint city-falta">⚠️ Falta no estoque DESTA cidade: ${falta.map(([k, v]) => { const m = RESOURCE_META.find(r => r.key === k); return `${m ? m.icon : k} ${fmt(v - (res[k] || 0))}`; }).join(' · ')}. Mande da capital na aba <b>Estoque</b> (Transferir).</div>` : ''; })()}<div class="bc-actions"><button class="btn btn-primary" data-settle-build="${b.key}">Construir</button></div>`}
       </div>
     `).join('');
 
@@ -1358,6 +1398,8 @@
       body = window.KOT.cityDepthUI.governo(o);
     } else if (cityTab === 'defesa' && o.depth) {
       body = window.KOT.cityDepthUI.defesa(o);
+    } else if (cityTab === 'governante' || cityTab === 'conspiracao') {
+      body = '<div id="cityExt" class="hint">Carregando…</div>';
     } else if (cityTab === 'eventos') {
       body = `<div class="ficha-section-title">Decisões ${infoBtn('city_decisions')}</div><div class="pol-laws">${o.decisions.map(dc => `<div class="pol-law"><div class="pl-head"><span>${dc.icon} <strong>${escapeHtml(dc.title)}</strong></span><span class="bc-level">${dc.status === 'pendente' ? `⏳ ${dc.daysLeft}d` : dc.status === 'resolvida' ? '✅' : '⌛'}</span></div><div class="hint">${escapeHtml(dc.status === 'pendente' ? dc.text : (dc.outcome || ''))}</div>${dc.options.length ? `<div class="tech-controls">${dc.options.map(op => `<button class="btn btn-secondary btn-sm" data-cdec="${dc.id}:${op.key}">${escapeHtml(op.label)}</button>`).join('')}</div>` : ''}</div>`).join('') || '<p class="hint">Nenhuma decisão até agora.</p>'}</div>
         <div class="ficha-section-title">Crônica da cidade</div><ul class="ficha-history-list">${o.log.map(l => `<li><span>${l.icon}</span><div><span class="fh-day">DIA ${l.day}</span>${escapeHtml(l.title)}</div></li>`).join('') || '<li>Nada registrado ainda.</li>'}</ul>`;
@@ -1365,9 +1407,11 @@
     manageBody.innerHTML = `
       <div class="ficha-head"><span class="ficha-icon">${o.levelIcon}</span><div><div class="ficha-name">${escapeHtml(o.name)}${o.isCapital ? ' 👑' : ''}</div><div class="ficha-role">${escapeHtml(o.levelName)} · ${(state.settlementTypes.find(t => t.key === o.type) || {}).name || o.type} · ${TERRAIN_LABEL[o.terrain] || ''}${d ? ' · ' + d.suitability.label : ''}</div></div></div>
       ${o.depth ? window.KOT.cityDepthUI.banner(o) : ''}
-      <div class="category-filter" id="cityTabs">${tabs.map(([k, l]) => `<button class="category-chip ${cityTab === k ? 'active' : ''}" data-ctab="${k}">${l}${k === 'eventos' && o.decisions.some(x => x.status === 'pendente') ? ' ⚠️' : ''}</button>`).join('')}</div>
-      <div id="cityBody">${body}</div>`;
+      ${(!cityCapital && d && !cityFirstSeen(o.id)) ? `<div class="city-first" id="cityFirst"><div class="cf-title">🌱 Primeiros passos desta cidade</div><ol class="cf-steps"><li><b>Ela já veio com um pacote inicial:</b> ${dBuildings.length} construção(ões) prontas (fazendas e casas, mais algo do tipo da cidade) e estoque próprio: ${resourceChips}. Por isso ela pode parecer "pequena": o resto é com você.</li><li><b>Para construir mais:</b> abra a aba <button class="btn btn-secondary btn-sm" data-ctab-go="construcoes">🏗️ Construções</button> e escolha um edifício. Gasta o estoque DA CIDADE, não o da capital (cada cidade tem o seu).</li><li><b>Se faltar recurso:</b> aba <button class="btn btn-secondary btn-sm" data-ctab-go="estoque">📦 Estoque</button> → transferir Capital → Cidade.</li><li><b>Comece por comida e casas</b> (a cidade precisa se alimentar e abrigar gente); depois madeira, pedra e o que quiser especializar.</li><li><b>Pessoas:</b> nomeie um governante na aba Pessoas e acompanhe o saldo diário na Visão.</li></ol><button class="btn btn-ghost btn-sm" data-cf-ok="1">Entendi, esconder este aviso</button></div>` : ''}
+      <div class="city-split"><div class="category-filter" id="cityTabs">${tabs.map(([k, l]) => `<button class="category-chip ${cityTab === k ? 'active' : ''}" data-ctab="${k}">${l}${k === 'eventos' && o.decisions.some(x => x.status === 'pendente') ? ' ⚠️' : ''}</button>`).join('')}</div>
+      <div id="cityBody">${body}</div></div>`;
     wireCityTabs(o, d);
+    if (window.KOT.gestao && (cityTab === 'governante' || cityTab === 'conspiracao')) window.KOT.gestao.cityTab(el('cityExt'), o.id, cityTab, () => refreshManagedCity());
     if (d && (cityTab === 'construcoes' || cityTab === 'estoque')) wireManageSettlementEvents(d.id);
   }
   function wireCityTabs(o, d) {
@@ -1378,6 +1422,7 @@
     if (o.depth && window.KOT.cityDepthUI) window.KOT.cityDepthUI.wire(manageBody, o, act);
     const on = (sel, fn) => { const e = manageBody.querySelector(sel); if (e) e.addEventListener('click', fn); };
     on('#cpSave', () => act(() => Api.setCityPolicy(id, { taxRate: el('cpTax') ? Number(el('cpTax').value) : undefined, tributePct: el('cpTribute') ? Number(el('cpTribute').value) : undefined, ration: Number(el('cpRation').value), stance: el('cpStance').value, autoWorkers: el('cpAuto') ? el('cpAuto').checked : undefined }), '⚖️'));
+    on('[data-cf-ok]', () => { cityFirstMark(id); refreshManagedCity(); });
     on('#cpFestival', () => act(() => Api.cityFestival(id)));
     on('#cpRealloc', () => act(() => Api.cityRealloc(id)));
     on('#cgAppoint', () => { const v = el('cgSelect').value; if (!v) { showToast('⚠️ Nenhum candidato disponível.'); return; } act(() => Api.appointGovernor(id, Number(v))); });
@@ -1435,7 +1480,7 @@
       btn.addEventListener('click', async () => {
         btn.disabled = true;
         try {
-          await Api.startSettlementConstruction(settlementId, btn.dataset.settleBuild);
+          await Api.startSettlementConstruction(settlementId, btn.dataset.settleBuild); cityFirstMark(settlementId);
           showToast('🏗️ Construção iniciada na cidade.');
           await refreshManagedCity();
           await refreshAll(true);
@@ -1541,7 +1586,7 @@
         ${d.price ? `
           <div class="ficha-meta">
             <span>💰 Comprar: ${d.price.buyPrice}/un</span>
-            <span>💰 Vender: ${d.price.sellPrice}/un</span>
+            <span>💰 Vender: ${d.price.sellPrice}/un${d.price.saturation < 90 ? ` (mercado saturado: ${d.price.saturation}%)` : ''}</span>
             <span class="mc-trend ${d.price.trend}">${d.price.trend === 'alta' ? '📈 escasso' : d.price.trend === 'baixa' ? '📉 abundante' : '➡️ estável'}</span>
           </div>
         ` : ''}
@@ -1579,6 +1624,7 @@
         </div>
         <div class="mc-stock">${fmt(p.stock)} / ${fmt(p.capacity)} em estoque (${p.stockRatio}%)</div>
         <div class="mc-prices"><span class="buy">Comprar: 💰${p.buyPrice}</span><span class="sell">Vender: 💰${p.sellPrice}</span></div>
+        <div class="mc-sat ${p.saturation < 90 ? 'sat-on' : ''}" title="O mercado só absorve ${fmt(p.depth)} unidades a cada 10 dias sem perder preço. Quanto mais você vende além disso, menos cada unidade rende. A pressão some sozinha em cerca de 10 dias.">${p.saturation < 90 ? `⚠️ Mercado saturado: vendas recentes ${fmt(p.recentSold)} → você recebe ${p.saturation}% do preço` : `Sem pressão: o mercado absorve até ${fmt(p.depth)} un. a cada 10 dias sem perder preço`}</div>
         <div class="mc-actions">
           <input type="number" min="1" value="10" data-market-qty="${p.key}">
           <button class="btn btn-secondary" data-market-buy="${p.key}">Comprar</button>
@@ -1940,6 +1986,7 @@
 
   // Etapa 20: mapeia palavras-chave da notificação para a aba relevante
   const NOTIF_PANEL_KEYWORDS = [
+    [/OBJETIVO CONCLUÍDO|OBJETIVOS CONCLUÍDOS/, 'objetivos'], // Etapa 138
     [/OBRA CONCLUÍDA|DESASTRE NA INFRA|SABOTAGEM:|MANUTENÇÃO NECESSÁRIA|manutenção da infra|Comboio|comboio|Cais |FALTA DE CARVÃO|torre de teletransporte|naufrágio|NAUFRÁGIO|Piratas atacaram|Porto .* concluído|concluído em/i, 'infra'],
     [/CISMA|CONFLITO RELIGIOSO|CULTO SECRETO|ARQUEOLOGIA|relíquia|milagre|texto sagrado|religião de Estado|abandonou .* e adotou|desapareceu: restam|fé de /i, 'religiao'],
     [/herdeiro|dinast|casa nobre|sucess|regente|regência|ilegítim|pretendente|testamento|herança|escândalo|REVOLTA NOBRE|ASCENSÃO SOCIAL|EXTINGUIU|Nasceu/i, 'dinastia'],
@@ -2293,7 +2340,7 @@
     military: async () => { state.military = await Api.getMilitary(); },
     settlements: async () => { const r = await Api.getSettlements(); state.settlements = r.settlements; state.settlementTypes = r.types; },
     market: async () => { state.market = await Api.getMarket(); }, politics: async () => { state.politics = await Api.getPolitics(); }, tech: async () => { state.tech = await Api.getTech(); },
-    exploration: async () => { state.exploration = await Api.getExploration(); }, tradeIntl: async () => { state.tradeIntl = await Api.getTradeIntl(); }, diplomacy: async () => { state.diplomacy = await Api.getDiplomacy(); },
+    exploration: async () => { state.exploration = await Api.getExploration(); try { window.KOT.explore2 && window.KOT.explore2.onOverview(state.exploration); } catch { /* relatório opcional */ } }, tradeIntl: async () => { state.tradeIntl = await Api.getTradeIntl(); }, diplomacy: async () => { state.diplomacy = await Api.getDiplomacy(); },
     war: async () => { state.war = await Api.getWar(); }, culture: async () => { state.culture = await Api.getCulture(); }, security: async () => { state.security = await Api.getSecurity(); }, magic: async () => { state.magic = await Api.getMagic(); },
     dynasty: async () => { state.dynasty = await Api.getDynasty(); }, religion: async () => { state.religion = await Api.getReligion(); }, infra: async () => { state.infra = await Api.getInfra(); },
     gov: async () => { try { state.gov = await Api.getGovernment(); } catch { /* o governo nao deve derrubar a carga */ } },
@@ -2478,6 +2525,10 @@
         const want = firstLoadDone ? new Set(PANEL_GROUPS[activePanelName()] || []) : new Set(ALL_GROUPS); // 1ª carga: tudo; depois: núcleo + o painel aberto
         await loadAllData(want); firstLoadDone = true; for (const g of ALL_GROUPS) { if (want.has(g)) staleGroups.delete(g); else staleGroups.add(g); }
         renderEverything(want);
+        // CORREÇÃO (Etapa 136): se o jogador trocou de painel ENQUANTE esta atualização corria, o painel em que ele está agora ficou de fora de `want`
+        // (e acabou de ser marcado como velho acima). Sem isto ele ficava mostrando dado antigo — por exemplo, a pesquisa recém-iniciada "não aparecia".
+        const nowNeed = (PANEL_GROUPS[activePanelName()] || []).filter((g) => staleGroups.has(g));
+        if (nowNeed.length) { await loadAllData(new Set(nowNeed), { skipCore: true }); nowNeed.forEach((g) => { staleGroups.delete(g); if (GROUP_RENDER[g]) GROUP_RENDER[g](); }); }
         state.mapDirty = true;
         const mp = document.querySelector('.dash-panel[data-panel="mapa"]'); if (state.fullMapLoaded && mp && mp.classList.contains('active')) refreshMapData();
         const hp = document.querySelector('.dash-panel[data-panel="painel"]'); if (hp && hp.classList.contains('active')) refreshMiniMap();
@@ -2533,7 +2584,7 @@
       el('loading').classList.add('hidden');
       el('dash').classList.remove('hidden');
     } catch (err) {
-      console.error('boot', err);
+      if (err.status !== 404) console.error('boot', err); // 404 = ainda sem reino: não é erro, é só o caminho para a fundação (ou para o tutorial, Etapa 124)
       if (err.status === 404) {
         window.location.href = 'create-kingdom.html';
       } else if (err.status === 401 || err.status === 403) {

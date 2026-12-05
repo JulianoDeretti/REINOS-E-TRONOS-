@@ -1,0 +1,22 @@
+// routes/war.js
+const express = require('express');
+const router = express.Router();
+const c = require('../controllers/warController');
+const { requireAuth } = require('../middleware/auth');
+router.use(requireAuth);
+router.get('/', c.getWar);
+router.post('/generals', c.appointGeneral);
+router.post('/armies', c.createArmy);
+router.delete('/armies/:id', c.disbandArmy);
+router.post('/attack', c.attack);
+router.post('/mercenaries', c.hireMercenary);
+router.get('/lost', c.lostTerritories);
+router.post('/ransom-territory', c.ransomTerritory);
+router.post('/mobilization', c.setMobilization);
+router.post('/sieges/:id/assault', c.assaultSiege);
+router.post('/sieges/:id/abandon', c.abandonSiege);
+router.post('/prisoners/ransom', c.ransomPrisoners);
+router.post('/prisoners/labor', c.laborPrisoners);
+router.post('/prisoners/release', c.releasePrisoners);
+router.post('/spy', c.spy);
+module.exports = router;

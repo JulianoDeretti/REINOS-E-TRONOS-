@@ -1,0 +1,2 @@
+// Etapa 129: define global.__kotDev (no-op sem KOT_DEBUG=1). Carregado por todo arquivo que usa __kotDev.
+if (typeof global.__kotDev !== 'function') { const vistos = new Map(); global.__kotDev = (e) => { if (process.env.KOT_DEBUG !== '1') return; const m = String((e && e.message) || e); const c = (vistos.get(m) || 0) + 1; vistos.set(m, c); if (c <= 3) { const onde = String((e && e.stack) || '').split('\n').slice(1, 3).map((x) => x.trim()).join(' <- '); console.warn(`[erro engolido] ${m} @ ${onde}`); } }; }

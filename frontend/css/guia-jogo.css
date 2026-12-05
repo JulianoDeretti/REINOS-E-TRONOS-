@@ -1,0 +1,43 @@
+/* Etapa 127 — Guia do jogo (painel Hoje) e abas extras do tutorial */
+.gj-panel{margin-top:22px}
+.gj-resumo{font-style:italic;opacity:.85;margin:6px 0 12px}
+.gj-tabs,.gj-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.gj-tabs button,.gj-chips button{font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid rgba(120,85,30,.45);background:rgba(255,246,222,.65);color:#3b2a10;cursor:pointer}
+.gj-tabs button.on,.gj-chips button.on{background:#7a5418;color:#fff3d0;border-color:#4d3510}
+.gj-tabs button:focus-visible,.gj-chips button:focus-visible,.gj-ir:focus-visible{outline:2px solid #1b5fd1;outline-offset:2px}
+.gj-busca input{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid rgba(120,85,30,.45);background:rgba(255,252,242,.9);color:#2a1d0a;font:inherit;margin-bottom:8px}
+.gj-body{max-height:none}
+.gj-body h3{margin:18px 0 6px;font-size:19px;border-bottom:1px solid rgba(120,85,30,.35);padding-bottom:3px}
+.gj-card{border:1px solid rgba(120,85,30,.35);border-left:4px solid #b8862d;background:rgba(255,250,235,.7);border-radius:8px;padding:10px 14px;margin:10px 0}
+.gj-card h4{margin:0 0 4px;font-size:16px}
+.gj-card p{margin:6px 0}.gj-card ul,.gj-card ol{margin:6px 0 6px 20px;padding:0}.gj-card li{margin:3px 0}
+.gj-dica{background:rgba(60,140,70,.12);border-radius:6px;padding:5px 8px}
+.gj-cuidado{background:rgba(190,80,40,.13);border-radius:6px;padding:5px 8px}
+.gj-ir{font:inherit;font-size:13px;margin-top:6px;padding:5px 11px;border-radius:6px;border:1px solid #3a270a;background:#7a5418;color:#fff;cursor:pointer}
+.gj-ir:disabled{opacity:.45;cursor:default}
+.gj-bar{height:8px;border-radius:99px;background:rgba(120,85,30,.2);overflow:hidden;margin-bottom:10px}.gj-bar span{display:block;height:100%;background:#3f8f4a}
+.gj-passo{display:flex;align-items:center;gap:10px;border:1px solid rgba(120,85,30,.3);background:rgba(255,250,235,.65);border-radius:8px;padding:8px 10px;margin:6px 0}
+.gj-passo.feito{background:rgba(214,238,206,.75);border-color:rgba(63,143,74,.5)}.gj-passo.feito b{text-decoration:line-through}
+.gj-passo input{width:20px;height:20px;flex:none}.gj-passo span{flex:1}.gj-passo small{display:block;opacity:.75}.gj-passo .gj-ir{margin:0;flex:none}
+.gj-gloss dt{font-weight:bold;margin-top:10px}.gj-gloss dd{margin:2px 0 0 14px}
+.gj-nav{display:flex;justify-content:space-between;margin-top:12px}
+.gj-tut .lead{font-style:italic;opacity:.85}
+.gj-tut .box{border:1px solid rgba(120,85,30,.35);border-left:4px solid #b8862d;background:rgba(255,250,235,.7);border-radius:8px;padding:8px 12px;margin:12px 0}
+.gj-tut .box.ok{border-left-color:#3f8f4a}.gj-tut .box.bad{border-left-color:#b23a2a}.gj-tut .box.warn{border-left-color:#c58a12}
+.gj-tut .box b.t{display:block}
+.gj-tut table.tt{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow-x:auto}
+.gj-tut table.tt th,.gj-tut table.tt td{border:1px solid rgba(120,85,30,.35);padding:5px 8px;text-align:left;vertical-align:top}
+.gj-tut kbd{border:1px solid rgba(120,85,30,.5);border-radius:4px;padding:0 5px;background:rgba(255,255,255,.6)}
+.gj-tut h2{margin:6px 0}.gj-tut h3{margin:16px 0 6px}
+/* dentro do tutorial.html (fundo escuro) */
+.tpg-panel .gj-card{background:var(--card2);border-color:var(--line);border-left-color:var(--gold)}
+.tpg-panel .gj-dica{background:rgba(80,170,90,.15)}.tpg-panel .gj-cuidado{background:rgba(210,100,60,.16)}
+.tpg-panel .gj-resumo{color:var(--mut)}
+.tpg-panel .gj-gloss dt{color:#f3dca0}
+@media(max-width:640px){.gj-passo{flex-wrap:wrap}.gj-passo .gj-ir{width:100%}.gj-tabs button,.gj-chips button{font-size:12.5px;padding:6px 9px}}
+
+.gj-aviso{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border-radius:10px;border:1px solid rgba(120,85,30,.5);background:rgba(255,240,200,.92);color:#3b2a10}
+.gj-aviso .gj-ir{margin:0}
+
+.gj-tick{flex:none!important;width:24px;font-size:18px;text-align:center}
+.gj-card li .gj-ir{margin-left:6px}

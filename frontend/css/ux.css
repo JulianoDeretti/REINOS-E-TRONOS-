@@ -197,3 +197,8 @@ html[data-theme="dark"].a11y-hc .parchment-panel :is(.category-chip, .nf-chip, .
 
 /* selo de status (fundo vinho): no alto contraste o texto fica BRANCO sobre vinho escuro, nunca preto sobre vinho (razão 2,05 → ~13) */
 html.a11y-hc .ch-status-badge { background: #4a0a14 !important; color: #fff !important; border: 2px solid #fff; }
+
+/* Etapa 112: foco do teclado SEMPRE visível (WCAG 2.4.7). Antes só alguns componentes tinham foco; chips de filtro, divs clicáveis, cartões-botão e o campo de busca ficavam sem indicação. Anel duplo (escuro por dentro, dourado por fora): aparece no pergaminho claro e no tema escuro. :where() mantém a especificidade baixa para não brigar com os estilos de cada componente (.btn já tem o seu). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #5a3a06; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(244, 209, 110, .95); }
+.search-input:focus-visible, .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible, .pal-input:focus-visible { outline: 3px solid #5a3a06; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(244, 209, 110, .95); }
+:where([tabindex="-1"]):focus { outline: none; box-shadow: none; } /* contêineres focados por código (ex.: depois de rolar) não mostram anel */

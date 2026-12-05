@@ -1,0 +1,14 @@
+// js/metas.js — Etapa 131: botão 🎯 com controles de dificuldade e aspirações (edita o que foi escolhido na fundação).
+(function () {
+  const K = window.KOT; if (!K || typeof Api === 'undefined') return; const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const btn = document.createElement('button'); btn.className = 'metas-btn'; btn.type = 'button'; btn.innerHTML = '<span>🎯</span>Metas'; btn.title = 'Metas opcionais e controles de dificuldade'; const cfg = document.querySelector('.nav-item[data-panel="config"]'); const nav = cfg && cfg.closest('.dash-nav'); if (nav) { btn.className = 'nav-item nav-extra metas-nav'; nav.appendChild(btn); } else document.body.appendChild(btn); /* Etapa 138: virou uma ABA do menu (antes era uma coluna inteira ao lado do menu em todas as telas) */
+  btn.addEventListener('click', async () => {
+    let d; try { d = await Api.throne('custom'); } catch (e) { return; }
+    const m = document.createElement('div'); m.className = 'metas-modal'; m.setAttribute('role', 'dialog');
+    m.innerHTML = `<div class="metas-box"><h3>🎯 Metas e dificuldade</h3><p><small>${esc(d.note)}</small></p>${d.controls.map((c) => `<label class="wz-rg"><span>${c.icon} ${esc(c.label)}: <b>${c.value}×</b></span><input type="range" data-k="${c.key}" min="${c.min}" max="${c.max}" step="0.1" value="${c.value}"><small>${esc(c.help)}</small></label>`).join('')}<h4>Aspirações (até 3)</h4>${d.aspirations.map((a) => `<label class="asp ${a.done ? 'done' : ''}"><input type="checkbox" data-a="${a.key}" ${a.chosen ? 'checked' : ''}> ${a.icon} <b>${esc(a.name)}</b> ${a.done ? '✔ cumprida' : ''}<br><small>${esc(a.desc)} Recompensa: ${a.reward} ouro. Progresso: ${a.current}/${a.target}</small><div class="bar"><i style="width:${a.pct}%"></i></div></label>`).join('')}<p><button type="button" data-save class="btn btn-primary">Salvar</button> <button type="button" data-close class="btn">Fechar</button></p><p data-msg></p></div>`;
+    document.body.appendChild(m); m.addEventListener('click', async (e) => {
+      if (e.target === m || e.target.closest('[data-close]')) return m.remove();
+      if (e.target.closest('[data-save]')) { const o = {}; m.querySelectorAll('input[type=range]').forEach((r) => { o[r.dataset.k] = Number(r.value); }); o.aspirations = [...m.querySelectorAll('input[data-a]:checked')].map((c) => c.dataset.a); try { await Api.throne('custom', { method: 'POST', body: o }); m.querySelector('[data-msg]').textContent = '✔ Salvo.'; } catch (err) { m.querySelector('[data-msg]').textContent = err.message; } }
+    }); m.addEventListener('input', (e) => { const r = e.target.closest('input[type=range]'); if (r) r.parentNode.querySelector('b').textContent = Number(r.value).toFixed(1) + '×'; });
+  });
+})();

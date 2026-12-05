@@ -258,7 +258,7 @@
             <div class="hint">${p.tiles} regiões${p.bridges ? ` · ${p.bridges} ponte(s)` : ''}${p.tunnels ? ` · ${p.tunnels} túnel(is)` : ''} · investido: ${ifCost(p.cost)}</div><button class="btn btn-ghost btn-sm" data-ifcancel="${p.id}">Cancelar</button></div>`).join('') || '<p class="hint">Nenhuma obra em andamento.</p>'}</div>
           <div class="ficha-section-title">Rotas construídas ${infoBtn('infra_maint')}</div>
           <div class="pol-laws">${inf.routes.map(r => `<div class="pol-law"><div class="pl-head"><span>${r.icon} <strong>${escapeHtml(r.name)}</strong></span><span class="bc-level ${r.condition < 40 ? 'pop-alert' : ''}">${r.condition}%</span></div>${ifBar(r.condition, r.condition < 40)}
-            <div class="hint">${r.tiles} regiões${r.bridges ? ` · ${r.bridges} ponte(s)` : ''}${r.tunnels ? ` · ${r.tunnels} túnel(is)` : ''} · pior trecho ${r.worst}%</div>${r.condition < 95 ? `<button class="btn btn-secondary btn-sm" data-ifrepair="${r.id}">🔧 Reparar (sorteio)</button>` : ''}</div>`).join('') || '<p class="hint">Nenhuma rota concluída.</p>'}</div>`;
+            <div class="hint">${r.tiles} regiões${r.bridges ? ` · ${r.bridges} ponte(s)` : ''}${r.tunnels ? ` · ${r.tunnels} túnel(is)` : ''} · pior trecho ${r.worst}%</div>${r.condition < 95 ? `<button class="btn btn-secondary btn-sm" data-ifrepair="${r.id}">🔧 Reparar (sorteio)</button>` : ''} <button class="btn btn-ghost btn-sm" data-ifdetail="${r.id}">📋 Detalhes</button><div data-ifdetail-box="${r.id}"></div></div>`).join('') || '<p class="hint">Nenhuma rota concluída.</p>'}</div>`;
       }
 
       if (tab === 'portos') {

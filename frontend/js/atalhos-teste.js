@@ -1,0 +1,14 @@
+// js/atalhos-teste.js — Etapa 110: ATALHOS DE TESTE (aba Configurações). Só aparece no pacote de teste (servidor com KOT_TEST_SHORTCUTS=1). Leva o testador às novidades (cidade vassala, protesto, reino vizinho agitado ou vassalo) sem horas de jogo.
+(function () {
+  const K = window.KOT; const API = (typeof Api !== 'undefined' ? Api : window.Api); if (!K || !API) return; const esc = K.escapeHtml; let busy = false;
+  async function render() {
+    const panel = document.querySelector('.dash-panel[data-panel="config"]'); if (!panel || busy) return; busy = true;
+    try {
+      let dados; try { dados = await API.testShortcuts(); } catch { const c = document.getElementById('atalhosCard'); if (c) c.remove(); return; } /* desligado: sem cartão */
+      let card = document.getElementById('atalhosCard'); if (!card) { card = document.createElement('div'); card.id = 'atalhosCard'; card.className = 'parchment-panel'; card.innerHTML = '<span class="panel-corner tl"></span><span class="panel-corner tr"></span><span class="panel-corner bl"></span><span class="panel-corner br"></span><div id="atalhosBody"></div>'; const ref = document.getElementById('escutaCard') || document.getElementById('flagEditorCard') || document.getElementById('accountCard'); if (ref) ref.parentNode.insertBefore(card, ref); else panel.appendChild(card); }
+      const body = document.getElementById('atalhosBody'); body.innerHTML = `<h3>🧪 Atalhos de teste</h3><p class="hint">Só no pacote de teste. Servem para chegar às novidades sem horas de jogo (a Fase 2 do roteiro). Cada atalho age <strong>só no seu reino</strong> e fica registrado na história.</p>` + dados.shortcuts.map((s) => `<div class="w-card" data-atalho="${esc(s.key)}"><strong>${esc(s.label)}</strong><p class="hint">${esc(s.desc)}</p>${s.fields.map((f) => `<label>${esc(f.label)} <select data-campo="${esc(f.key)}" aria-label="${esc(f.label)}">${(f.options || []).map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}</select></label> `).join('')}<button class="btn btn-secondary btn-sm" data-fazer type="button" ${s.fields.some((f) => !(f.options || []).length) ? 'disabled' : ''}>Fazer</button>${s.fields.some((f) => f.optionsFrom === 'cities' && !(f.options || []).length) ? ' <span class="hint">Você ainda não tem uma cidade além da capital.</span>' : ''}</div>`).join('');
+      body.querySelectorAll('[data-atalho]').forEach((c) => c.querySelector('[data-fazer]').addEventListener('click', async () => { const b = {}; c.querySelectorAll('[data-campo]').forEach((s) => { b[s.dataset.campo] = s.value; }); try { const r = await API.testShortcutRun(c.dataset.atalho, b); K.showToast('✅ ' + r.message); if (K.refreshAll) await K.refreshAll(true); } catch (e) { K.showToast('⚠️ ' + e.message); } }));
+    } finally { busy = false; }
+  }
+  document.addEventListener('kot:panel', (e) => { if (e.detail === 'config') setTimeout(render, 130); });
+})();

@@ -10,7 +10,8 @@
   }
 
   try {
-    const { hasKingdom } = await Api.me();
+    const { hasKingdom, user } = await Api.me();
+    if (user && user.onboardingDone === false) { window.location.href = 'tutorial.html'; return; } // Etapa 124
     window.location.href = hasKingdom ? 'kingdom.html' : 'create-kingdom.html';
   } catch (err) {
     Api.clearSession();
