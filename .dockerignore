@@ -1,0 +1,15 @@
+**/node_modules
+**/data
+**/*.sqlite
+**/*.sqlite-wal
+**/*.sqlite-shm
+**/.jwt_secret
+**/ADMIN-LOGIN.txt
+**/backups
+.git
+*.zip
+privado
+balance-out
+**/tests/e2e/screenshots
+.env
+.env.*
